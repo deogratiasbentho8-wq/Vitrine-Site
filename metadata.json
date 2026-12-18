@@ -1,0 +1,6 @@
+{
+  "name": "Premium Web Studio",
+  "description": "Plateforme vitrine, portfolio et boutique en ligne haut de gamme multi-clients avec administration sécurisée et commande WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

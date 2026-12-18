@@ -1,0 +1,81 @@
+import React from 'react';
+import { ArrowUpRight, Check } from 'lucide-react';
+import { useStudio } from '../context/StudioContext.tsx';
+import { buildServiceQuoteWhatsAppUrl } from '../services/whatsapp.ts';
+import type { ServiceItem } from '../types/index.ts';
+import { MediaFrame } from './MediaFrame.tsx';
+
+interface ServiceCardProps {
+  service: ServiceItem;
+  showImage?: boolean;
+}
+
+export function ServiceCard({ service, showImage = false }: ServiceCardProps) {
+  const {
+    data: { config },
+  } = useStudio();
+
+  const quoteUrl = buildServiceQuoteWhatsAppUrl({
+    whatsappNumber: config.contact.whatsapp,
+    companyName: config.companyName,
+    serviceTitle: service.title,
+    priceLabel: service.priceLabel,
+  });
+
+  return (
+    <article className="flex flex-col justify-between border border-black/10 bg-white transition-colors duration-150 hover:border-black/22">
+      <div>
+        {showImage && service.imageUrl && (
+          <MediaFrame
+            src={service.imageUrl}
+            alt={service.title}
+            aspectClass="aspect-[16/9]"
+            fallbackLabel={service.title}
+          />
+        )}
+        <div className="p-6 space-y-4">
+          <div className="flex items-center justify-between gap-4 text-xs text-[var(--brand-muted)]">
+            <span>{service.category}</span>
+            {service.duration && (
+              <span className="font-mono-tabular">{service.duration}</span>
+            )}
+          </div>
+
+          <h3 className="font-display text-2xl font-semibold leading-tight text-[var(--brand-primary)]">
+            {service.number}. {service.title}
+          </h3>
+
+          <p className="text-sm leading-relaxed text-[var(--brand-muted)]">
+            {showImage ? service.description : service.summary}
+          </p>
+
+          {service.deliverables.length > 0 && (
+            <ul className="space-y-2 border-t border-black/8 pt-4 text-sm text-[var(--brand-ink)]">
+              {service.deliverables.map((item) => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-accent)]" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-4 border-t border-black/8 bg-[var(--brand-surface)] px-6 py-4">
+        <div className="text-sm font-semibold text-[var(--brand-primary)] tabular-nums">
+          {service.priceLabel || 'Sur devis'}
+        </div>
+        <a
+          href={quoteUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-9 items-center gap-1.5 bg-[var(--brand-primary)] px-4 text-xs font-medium text-white transition-colors hover:bg-[var(--brand-secondary)] whitespace-nowrap shrink-0"
+        >
+          <span>Demander un devis</span>
+          <ArrowUpRight className="h-3.5 w-3.5" />
+        </a>
+      </div>
+    </article>
+  );
+}

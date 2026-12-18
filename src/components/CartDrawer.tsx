@@ -1,0 +1,311 @@
+import React, { useState } from 'react';
+import { CheckCircle2, MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { useStudio } from '../context/StudioContext.tsx';
+import { databaseService } from '../services/database.ts';
+import { buildCartWhatsAppUrl } from '../services/whatsapp.ts';
+import { MediaFrame } from './MediaFrame.tsx';
+
+export function CartDrawer() {
+  const {
+    data: { config },
+    cart,
+    cartSubtotal,
+    isCartOpen,
+    setIsCartOpen,
+    updateCartQuantity,
+    removeFromCart,
+    clearCart,
+    showToast,
+  } = useStudio();
+
+  const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
+  const [deliveryAddress, setDeliveryAddress] = useState('');
+  const [notes, setNotes] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [confirmedOrder, setConfirmedOrder] = useState<{
+    orderNumber: string;
+    whatsappUrl: string;
+  } | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  if (!isCartOpen) return null;
+
+  const currency = cart[0]?.product.currency || '€';
+
+  const handleSubmitOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+    if (cart.length === 0) return;
+    if (!customerName.trim() || !customerPhone.trim()) {
+      setFormError('Veuillez renseigner votre nom et votre numéro de téléphone.');
+      return;
+    }
+
+    const lineItems = cart.map((item) => ({
+      productId: item.product.id,
+      productName: item.product.name,
+      quantity: item.quantity,
+      unitPrice: item.product.promoPrice ?? item.product.price,
+    }));
+
+    setSubmitting(true);
+    try {
+      const res = await databaseService.createOrderRequest({
+        customerName: customerName.trim(),
+        customerPhone: customerPhone.trim(),
+        deliveryAddress: deliveryAddress.trim(),
+        notes: notes.trim(),
+        items: lineItems,
+        currency,
+        source: 'whatsapp',
+      });
+
+      const waUrl = buildCartWhatsAppUrl({
+        whatsappNumber: config.contact.whatsapp,
+        companyName: config.companyName,
+        items: lineItems,
+        currency,
+        customerName,
+        customerPhone,
+        deliveryAddress,
+        notes: notes ? `${notes} (Réf. ${res.orderNumber})` : `Réf. ${res.orderNumber}`,
+      });
+
+      setConfirmedOrder({
+        orderNumber: res.orderNumber,
+        whatsappUrl: waUrl,
+      });
+      clearCart();
+      showToast(`Demande ${res.orderNumber} enregistrée.`);
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Erreur lors de l’envoi de la demande.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Panier et demande de commande"
+      className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-[2px]"
+    >
+      <div className="flex h-full w-full max-w-md flex-col bg-[var(--brand-surface)] shadow-2xl">
+        <div className="flex items-center justify-between border-b border-black/10 px-6 py-4">
+          <div className="flex items-center gap-2.5">
+            <ShoppingBag className="h-5 w-5 text-[var(--brand-primary)]" />
+            <h2 className="font-display text-2xl font-semibold text-[var(--brand-primary)]">
+              Votre sélection
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setConfirmedOrder(null);
+              setIsCartOpen(false);
+            }}
+            aria-label="Fermer le panier"
+            className="inline-flex h-10 w-10 items-center justify-center border border-black/10 text-[var(--brand-ink)] hover:border-black/30 cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+          {confirmedOrder ? (
+            <div className="border border-emerald-700/25 bg-emerald-50 p-6 space-y-4">
+              <div className="flex items-center gap-2 text-emerald-800 font-semibold text-sm">
+                <CheckCircle2 className="h-5 w-5" />
+                <span>Demande enregistrée · {confirmedOrder.orderNumber}</span>
+              </div>
+              <p className="text-sm leading-relaxed text-emerald-950/80">
+                Votre demande de commande est enregistrée dans notre suivi. Ouvrez WhatsApp ci-dessous pour la transmettre avec le récapitulatif complet. Aucun paiement en ligne n’a été prélevé.
+              </p>
+              <div className="flex flex-col gap-2.5">
+                <a
+                  href={confirmedOrder.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 items-center justify-center gap-2 bg-[#128C7E] px-4 text-sm font-medium text-white hover:bg-[#0E7468]"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  <span>Ouvrir WhatsApp avec ma commande</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmedOrder(null);
+                    setIsCartOpen(false);
+                  }}
+                  className="inline-flex h-10 items-center justify-center border border-black/15 bg-white px-4 text-xs font-medium text-[var(--brand-primary)] cursor-pointer"
+                >
+                  Continuer la visite
+                </button>
+              </div>
+            </div>
+          ) : cart.length === 0 ? (
+            <div className="py-16 text-center space-y-3">
+              <p className="font-display text-2xl text-[var(--brand-primary)]">Votre panier est vide</p>
+              <p className="text-sm text-[var(--brand-muted)]">
+                Ajoutez des pièces depuis la boutique pour préparer une demande de commande WhatsApp ou un devis.
+              </p>
+            </div>
+          ) : (
+            <>
+              <ul className="divide-y divide-black/8">
+                {cart.map(({ product, quantity }) => {
+                  const unit = product.promoPrice ?? product.price;
+                  return (
+                    <li key={product.id} className="flex gap-4 py-4">
+                      <div className="w-20 shrink-0">
+                        <MediaFrame
+                          src={product.imageUrl}
+                          alt={product.name}
+                          aspectClass="aspect-square"
+                        />
+                      </div>
+                      <div className="flex flex-1 flex-col justify-between">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <h3 className="text-sm font-semibold text-[var(--brand-primary)]">
+                              {product.name}
+                            </h3>
+                            <p className="text-xs text-[var(--brand-muted)] tabular-nums">
+                              {unit.toLocaleString('fr-FR')} {product.currency} / unité
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removeFromCart(product.id)}
+                            aria-label={`Retirer ${product.name}`}
+                            className="p-1 text-[var(--brand-muted)] hover:text-red-700 cursor-pointer"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+
+                        <div className="mt-2 flex items-center justify-between">
+                          <div className="inline-flex items-center border border-black/15 bg-white">
+                            <button
+                              type="button"
+                              aria-label="Diminuer la quantité"
+                              onClick={() => updateCartQuantity(product.id, quantity - 1)}
+                              className="flex h-8 w-8 items-center justify-center hover:bg-black/5 cursor-pointer"
+                            >
+                              <Minus className="h-3.5 w-3.5" />
+                            </button>
+                            <span className="w-8 text-center text-xs font-medium tabular-nums">
+                              {quantity}
+                            </span>
+                            <button
+                              type="button"
+                              aria-label="Augmenter la quantité"
+                              onClick={() => updateCartQuantity(product.id, quantity + 1)}
+                              className="flex h-8 w-8 items-center justify-center hover:bg-black/5 cursor-pointer"
+                            >
+                              <Plus className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+
+                          <span className="text-sm font-semibold text-[var(--brand-primary)] tabular-nums">
+                            {(unit * quantity).toLocaleString('fr-FR')} {product.currency}
+                          </span>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <form onSubmit={handleSubmitOrder} className="space-y-3 border-t border-black/10 pt-5">
+                <h3 className="text-sm font-semibold text-[var(--brand-primary)]">
+                  Finaliser la demande par WhatsApp
+                </h3>
+                <p className="text-xs text-[var(--brand-muted)]">
+                  La commande est enregistrée dans notre suivi puis transmise sur WhatsApp pour confirmation de disponibilité et règlement.
+                </p>
+
+                {formError && (
+                  <p className="border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+                    {formError}
+                  </p>
+                )}
+
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-[var(--brand-ink)]">
+                    Nom complet *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    placeholder="Ex. Claire Moreau"
+                    className="h-10 w-full border border-black/15 bg-white px-3 text-sm outline-none focus:border-[var(--brand-primary)]"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-[var(--brand-ink)]">
+                    Téléphone / WhatsApp *
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    value={customerPhone}
+                    onChange={(e) => setCustomerPhone(e.target.value)}
+                    placeholder="+33 6 12 34 56 78"
+                    className="h-10 w-full border border-black/15 bg-white px-3 text-sm outline-none focus:border-[var(--brand-primary)]"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-[var(--brand-ink)]">
+                    Adresse de livraison (optionnel)
+                  </label>
+                  <input
+                    type="text"
+                    value={deliveryAddress}
+                    onChange={(e) => setDeliveryAddress(e.target.value)}
+                    placeholder="Ville, code postal"
+                    className="h-10 w-full border border-black/15 bg-white px-3 text-sm outline-none focus:border-[var(--brand-primary)]"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-[var(--brand-ink)]">
+                    Précisions (finitions, délais)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    className="w-full border border-black/15 bg-white p-3 text-sm outline-none focus:border-[var(--brand-primary)]"
+                  />
+                </div>
+
+                <div className="flex items-center justify-between border-t border-black/10 pt-4 text-base font-semibold text-[var(--brand-primary)] tabular-nums">
+                  <span>Total estimé</span>
+                  <span>
+                    {cartSubtotal.toLocaleString('fr-FR')} {currency}
+                  </span>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 bg-[#128C7E] px-5 text-sm font-medium text-white transition-colors hover:bg-[#0E7468] disabled:opacity-60 cursor-pointer"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  <span>{submitting ? 'Enregistrement...' : 'Envoyer la commande via WhatsApp'}</span>
+                </button>
+              </form>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
