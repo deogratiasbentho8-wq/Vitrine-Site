@@ -17,7 +17,7 @@ export function AdminSettings({ token, config, onChanged }: AdminSettingsProps) 
 
   const handleImageFile = (
     e: React.ChangeEvent<HTMLInputElement>,
-    field: 'logoUrl' | 'heroImageUrl' | 'aboutImageUrl'
+    field: 'logoUrl' | 'heroImageUrl' | 'aboutImageUrl' | 'stylistPhotoUrl'
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -33,6 +33,34 @@ export function AdminSettings({ token, config, onChanged }: AdminSettingsProps) 
     reader.onload = () => {
       if (typeof reader.result === 'string') {
         setDraft((prev) => ({ ...prev, [field]: reader.result as string }));
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleCollectionImageFile = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    slug: 'homme' | 'femme' | 'enfant'
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showToast('Veuillez sélectionner un fichier image valide.', 'error');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      showToast('L’image ne doit pas dépasser 2 Mo.', 'error');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setDraft((prev) => ({
+          ...prev,
+          collectionsOverview: prev.collectionsOverview.map((col) =>
+            col.slug === slug ? { ...col, imageUrl: reader.result as string } : col
+          ),
+        }));
       }
     };
     reader.readAsDataURL(file);
@@ -172,7 +200,7 @@ export function AdminSettings({ token, config, onChanged }: AdminSettingsProps) 
           />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-700">Logo</label>
             <div className="flex items-center gap-2">
@@ -198,7 +226,7 @@ export function AdminSettings({ token, config, onChanged }: AdminSettingsProps) 
 
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-700">
-              Grande photo Hero
+              Couverture Hero
             </label>
             <div className="flex items-center gap-2">
               <label className="inline-flex h-10 cursor-pointer items-center gap-1.5 border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700">
@@ -222,7 +250,7 @@ export function AdminSettings({ token, config, onChanged }: AdminSettingsProps) 
 
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-700">
-              Photo Styliste / Atelier (À propos)
+              Photo Atelier (À propos)
             </label>
             <div className="flex items-center gap-2">
               <label className="inline-flex h-10 cursor-pointer items-center gap-1.5 border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700">
@@ -242,6 +270,90 @@ export function AdminSettings({ token, config, onChanged }: AdminSettingsProps) 
                 className="h-10 flex-1 border border-slate-200 px-2.5 text-xs outline-none focus:border-[#0B0B0C]"
               />
             </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-700">
+              Portrait du Styliste (À propos)
+            </label>
+            <div className="flex items-center gap-2">
+              <label className="inline-flex h-10 cursor-pointer items-center gap-1.5 border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700">
+                <ImagePlus className="h-3.5 w-3.5 text-[#C8A96A]" />
+                <span>Importer</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => handleImageFile(e, 'stylistPhotoUrl')}
+                  className="sr-only"
+                />
+              </label>
+              <input
+                type="text"
+                value={(draft.stylistPhotoUrl || '').startsWith('data:') ? '' : draft.stylistPhotoUrl || ''}
+                onChange={(e) => setDraft({ ...draft, stylistPhotoUrl: e.target.value })}
+                placeholder="URL ou import fichier"
+                className="h-10 flex-1 border border-slate-200 px-2.5 text-xs outline-none focus:border-[#0B0B0C]"
+              />
+              {draft.stylistPhotoUrl && (
+                <button
+                  type="button"
+                  onClick={() => setDraft({ ...draft, stylistPhotoUrl: '' })}
+                  className="h-10 border border-slate-200 px-2.5 text-xs text-red-700 hover:border-red-300 cursor-pointer"
+                >
+                  Retirer
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Photographies des 3 grandes collections */}
+        <div className="border-t border-slate-100 pt-4 space-y-3">
+          <div className="text-xs font-semibold text-slate-800">
+            Photographies des collections (Homme, Femme, Enfant)
+          </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {draft.collectionsOverview.map((col) => (
+              <div key={col.slug} className="border border-slate-100 bg-slate-50/70 p-3 space-y-2">
+                <div className="flex items-center gap-3">
+                  <img
+                    src={col.imageUrl}
+                    alt={col.title}
+                    className="h-12 w-10 shrink-0 border border-slate-200 object-cover object-top"
+                  />
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-slate-900">{col.title}</div>
+                    <div className="text-[11px] text-slate-500 truncate">{col.subtitle}</div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700">
+                    <ImagePlus className="h-3.5 w-3.5 text-[#C8A96A]" />
+                    <span>Remplacer</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleCollectionImageFile(e, col.slug)}
+                      className="sr-only"
+                    />
+                  </label>
+                  <input
+                    type="text"
+                    value={col.imageUrl.startsWith('data:') ? '' : col.imageUrl}
+                    onChange={(e) =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        collectionsOverview: prev.collectionsOverview.map((item) =>
+                          item.slug === col.slug ? { ...item, imageUrl: e.target.value } : item
+                        ),
+                      }))
+                    }
+                    placeholder="URL / chemin"
+                    className="h-9 flex-1 border border-slate-200 bg-white px-2 text-xs outline-none focus:border-[#0B0B0C]"
+                  />
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>

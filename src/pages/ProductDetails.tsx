@@ -165,7 +165,9 @@ export function ProductDetails() {
               <MediaFrame
                 src={product.imageUrl}
                 alt={product.name}
-                aspectClass="aspect-[4/3]"
+                aspectClass="aspect-[3/4]"
+                objectPosition="top"
+                priority
                 fallbackLabel={product.name}
               />
             </div>

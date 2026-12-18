@@ -25,9 +25,16 @@ export function Footer() {
           <div className="lg:col-span-4 space-y-4">
             <Link
               to="/"
-              className="font-display text-3xl font-semibold tracking-[0.06em] text-white"
+              className="inline-flex items-center gap-3 font-display text-3xl font-semibold tracking-[0.06em] text-white"
             >
-              {config.companyName}
+              {config.logoUrl && (
+                <img
+                  src={config.logoUrl}
+                  alt={`Logo ${config.companyName}`}
+                  className="h-11 w-11 rounded-full border border-[#C8A96A]/70 bg-[#FAF7F2] object-cover shrink-0"
+                />
+              )}
+              <span>{config.companyName}</span>
             </Link>
             <p className="text-sm leading-relaxed text-[#C8A96A]">{config.slogan}</p>
             <p className="max-w-sm text-xs leading-relaxed text-white/70">

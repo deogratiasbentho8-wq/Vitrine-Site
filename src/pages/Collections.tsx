@@ -110,7 +110,8 @@ export function Collections() {
                     <MediaFrame
                       src={col.imageUrl}
                       alt={`${col.title} — ${config.companyName}`}
-                      aspectClass="aspect-[4/3] lg:h-full lg:aspect-auto min-h-[320px]"
+                      aspectClass="aspect-[3/4]"
+                      objectPosition="top"
                     />
                   </div>
 

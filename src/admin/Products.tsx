@@ -57,7 +57,7 @@ const EMPTY_FORM: ProductFormState = {
   fabricsText: 'Kente, Soie',
   shortDescription: '',
   description: '',
-  imageUrl: BOB_ASSETS.collectionFemme as string,
+  imageUrl: BOB_ASSETS.magFemmeWax as string,
   customizable: true,
   published: true,
   featured: true,
@@ -483,7 +483,17 @@ export function AdminProducts({ token, products, categories, onChanged }: AdminP
                   alt="Aperçu"
                   className="h-20 w-20 border border-slate-200 object-cover"
                 />
-                <span className="text-xs text-slate-500">Aperçu actuel de la photo</span>
+                <div className="space-y-1">
+                  <div className="text-xs text-slate-500">Aperçu actuel de la photo</div>
+                  <button
+                    type="button"
+                    onClick={() => setForm((prev) => ({ ...prev, imageUrl: '' }))}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-red-700 hover:underline cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Supprimer cette photo</span>
+                  </button>
+                </div>
               </div>
             )}
           </div>

@@ -64,6 +64,85 @@ async function apiRequest<T>(
   return payload as T;
 }
 
+function mapSupabaseService(row: Record<string, unknown>): ServiceItem {
+  return {
+    id: String(row.id || ''),
+    number: String(row.number || ''),
+    title: String(row.title || ''),
+    category: String(row.category || ''),
+    summary: String(row.summary || ''),
+    description: String(row.description || ''),
+    deliverables: Array.isArray(row.deliverables) ? (row.deliverables as string[]) : [],
+    priceLabel: typeof row.price_label === 'string' ? row.price_label : (row.priceLabel as string | undefined),
+    duration: typeof row.duration === 'string' ? row.duration : undefined,
+    imageUrl: typeof row.image_url === 'string' ? row.image_url : (row.imageUrl as string | undefined),
+    featured: Boolean(row.featured),
+  };
+}
+
+function mapSupabaseProduct(row: Record<string, unknown>): ProductItem {
+  return {
+    id: String(row.id || ''),
+    slug: String(row.slug || ''),
+    sku: String(row.sku || ''),
+    name: String(row.name || ''),
+    collection: (row.collection as ProductItem['collection']) || 'femme',
+    categoryId: String(row.category_id ?? row.categoryId ?? ''),
+    categoryName: String(row.category_name ?? row.categoryName ?? ''),
+    price: row.price !== null && row.price !== undefined ? Number(row.price) : null,
+    promoPrice:
+      row.promo_price !== null && row.promo_price !== undefined
+        ? Number(row.promo_price)
+        : row.promoPrice !== null && row.promoPrice !== undefined
+          ? Number(row.promoPrice)
+          : null,
+    currency: String(row.currency || 'FCFA'),
+    availability: (row.availability as ProductItem['availability']) || 'sur_commande',
+    stock: Number(row.stock || 0),
+    sizes: Array.isArray(row.sizes) ? (row.sizes as string[]) : [],
+    colors: Array.isArray(row.colors) ? (row.colors as string[]) : [],
+    fabrics: Array.isArray(row.fabrics) ? (row.fabrics as string[]) : [],
+    customizable: row.customizable !== false,
+    published: row.published !== false,
+    shortDescription: String(row.short_description ?? row.shortDescription ?? ''),
+    description: String(row.description || ''),
+    imageUrl: String(row.image_url ?? row.imageUrl ?? ''),
+    featured: Boolean(row.featured),
+  };
+}
+
+function mapSupabaseProject(row: Record<string, unknown>): PortfolioProject {
+  return {
+    id: String(row.id || ''),
+    slug: String(row.slug || ''),
+    title: String(row.title || ''),
+    collection: (row.collection as PortfolioProject['collection']) || 'special',
+    mediaType: (row.media_type ?? row.mediaType ?? 'Création') as PortfolioProject['mediaType'],
+    categoryId: String(row.category_id ?? row.categoryId ?? ''),
+    categoryName: String(row.category_name ?? row.categoryName ?? ''),
+    caption: String(row.caption || ''),
+    fabricsUsed: String(row.fabrics_used ?? row.fabricsUsed ?? ''),
+    completionDate: String(row.completion_date ?? row.completionDate ?? ''),
+    summary: String(row.summary || ''),
+    details: String(row.details || ''),
+    imageUrl: String(row.image_url ?? row.imageUrl ?? ''),
+    isDemoVisual: Boolean(row.is_demo_visual ?? row.isDemoVisual),
+    published: row.published !== false,
+    featured: Boolean(row.featured),
+  };
+}
+
+function mapSupabaseTestimonial(row: Record<string, unknown>): TestimonialItem {
+  return {
+    id: String(row.id || ''),
+    authorName: String(row.author_name ?? row.authorName ?? ''),
+    authorRole: String(row.author_role ?? row.authorRole ?? ''),
+    occasion: typeof row.occasion === 'string' ? row.occasion : '',
+    quote: String(row.quote || ''),
+    published: row.published !== false,
+  };
+}
+
 export const databaseService = {
   getBackendMode(): 'local-express' | 'supabase' {
     return isSupabaseConfigured ? 'supabase' : 'local-express';
@@ -85,10 +164,18 @@ export const databaseService = {
           return {
             config: cfgRes.data.data as SiteConfig,
             categories: (catRes.data as CategoryItem[]) || INITIAL_DEMO_DATA.categories,
-            services: (srvRes.data as ServiceItem[]) || INITIAL_DEMO_DATA.services,
-            products: (prodRes.data as ProductItem[]) || INITIAL_DEMO_DATA.products,
-            projects: (projRes.data as PortfolioProject[]) || INITIAL_DEMO_DATA.projects,
-            testimonials: (testRes.data as TestimonialItem[]) || [],
+            services: Array.isArray(srvRes.data)
+              ? srvRes.data.map((r) => mapSupabaseService(r as Record<string, unknown>))
+              : INITIAL_DEMO_DATA.services,
+            products: Array.isArray(prodRes.data)
+              ? prodRes.data.map((r) => mapSupabaseProduct(r as Record<string, unknown>))
+              : INITIAL_DEMO_DATA.products,
+            projects: Array.isArray(projRes.data)
+              ? projRes.data.map((r) => mapSupabaseProject(r as Record<string, unknown>))
+              : INITIAL_DEMO_DATA.projects,
+            testimonials: Array.isArray(testRes.data)
+              ? testRes.data.map((r) => mapSupabaseTestimonial(r as Record<string, unknown>))
+              : [],
           };
         }
       } catch {

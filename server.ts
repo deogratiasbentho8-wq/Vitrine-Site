@@ -87,7 +87,7 @@ function ensureStore(): PersistedStore {
       fs.writeFileSync(STORE_PATH, JSON.stringify(upgraded, null, 2), 'utf8');
       return upgraded;
     }
-    return {
+    const mergedStore: PersistedStore = {
       ...createInitialStore(),
       ...parsed,
       orders: Array.isArray(parsed.orders) ? parsed.orders : [],
@@ -97,6 +97,35 @@ function ensureStore(): PersistedStore {
       adminCredentialHash:
         typeof parsed.adminCredentialHash === 'string' ? parsed.adminCredentialHash : null,
     };
+    // Refresh untouched legacy default visuals/logo/slogan safely without erasing custom admin edits
+    let needsPersist = false;
+    if (mergedStore.config.heroImageUrl === '/src/assets/images/bob_hero_editorial_1797612693241.jpg') {
+      mergedStore.config = {
+        ...mergedStore.config,
+        heroImageUrl: INITIAL_DEMO_DATA.config.heroImageUrl,
+        aboutImageUrl:
+          mergedStore.config.aboutImageUrl === '/src/assets/images/bob_atelier_textiles_1797612695107.jpg'
+            ? INITIAL_DEMO_DATA.config.aboutImageUrl
+            : mergedStore.config.aboutImageUrl,
+        collectionsOverview: INITIAL_DEMO_DATA.config.collectionsOverview,
+      };
+      mergedStore.products = INITIAL_DEMO_DATA.products;
+      mergedStore.projects = INITIAL_DEMO_DATA.projects;
+      mergedStore.services = INITIAL_DEMO_DATA.services;
+      needsPersist = true;
+    }
+    if (mergedStore.config.logoUrl === '/logo.svg') {
+      mergedStore.config.logoUrl = INITIAL_DEMO_DATA.config.logoUrl;
+      needsPersist = true;
+    }
+    if (mergedStore.config.slogan === 'L’élégance africaine, façonnée avec passion.') {
+      mergedStore.config.slogan = INITIAL_DEMO_DATA.config.slogan;
+      needsPersist = true;
+    }
+    if (needsPersist) {
+      fs.writeFileSync(STORE_PATH, JSON.stringify(mergedStore, null, 2), 'utf8');
+    }
+    return mergedStore;
   } catch {
     const fallback = createInitialStore();
     fs.writeFileSync(STORE_PATH, JSON.stringify(fallback, null, 2), 'utf8');
@@ -202,7 +231,7 @@ function sanitizeSafeUrl(value: unknown, fallback = ''): string {
   const trimmed = value.trim();
   if (!trimmed) return fallback;
   if (trimmed.startsWith('/')) return trimmed;
-  if (/^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
+  if (/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
     return trimmed;
   }
   try {
@@ -215,6 +244,39 @@ function sanitizeSafeUrl(value: unknown, fallback = ''): string {
   }
   return fallback;
 }
+
+function cleanHexColor(value: unknown, fallback: string): string {
+  if (typeof value !== 'string') return fallback;
+  const trimmed = value.trim();
+  return /^#[0-9a-fA-F]{6}$/.test(trimmed) ? trimmed : fallback;
+}
+
+function createRateLimiter(maxHits: number, windowMs: number, errorMessage: string) {
+  const hits = new Map<string, number[]>();
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const key = req.ip || 'unknown';
+    const now = Date.now();
+    const recent = (hits.get(key) || []).filter((ts) => now - ts < windowMs);
+    if (recent.length >= maxHits) {
+      res.status(429).json({ error: errorMessage });
+      return;
+    }
+    recent.push(now);
+    hits.set(key, recent);
+    next();
+  };
+}
+
+const authLimiter = createRateLimiter(
+  12,
+  15 * 60 * 1000,
+  'Trop de tentatives. Veuillez patienter avant de réessayer.'
+);
+const publicSubmitLimiter = createRateLimiter(
+  30,
+  15 * 60 * 1000,
+  'Trop d’envois rapprochés. Veuillez réessayer dans quelques minutes.'
+);
 
 function cleanText(value: unknown, maxLen = 400): string {
   if (typeof value !== 'string') return '';
@@ -284,7 +346,7 @@ async function startServer() {
     });
   });
 
-  app.post('/api/auth/setup', (req, res) => {
+  app.post('/api/auth/setup', authLimiter, (req, res) => {
     if (getAuthMode() !== 'unclaimed') {
       res.status(409).json({ error: 'Un mot de passe administrateur est déjà configuré.' });
       return;
@@ -299,7 +361,7 @@ async function startServer() {
     res.status(201).json({ token: signSessionToken() });
   });
 
-  app.post('/api/auth/login', (req, res) => {
+  app.post('/api/auth/login', authLimiter, (req, res) => {
     const mode = getAuthMode();
     if (mode === 'unclaimed') {
       res.status(400).json({ error: 'Veuillez d’abord initialiser le mot de passe administrateur.' });
@@ -326,7 +388,7 @@ async function startServer() {
     res.json({ ok: true });
   });
 
-  app.post('/api/orders', (req, res) => {
+  app.post('/api/orders', publicSubmitLimiter, (req, res) => {
     const customerName = cleanText(req.body?.customerName, 120);
     const customerPhone = cleanText(req.body?.customerPhone, 40);
     const customerEmail = cleanText(req.body?.customerEmail, 160);
@@ -392,7 +454,7 @@ async function startServer() {
     res.status(201).json({ orderNumber: newOrder.orderNumber, createdAt: newOrder.createdAt });
   });
 
-  app.post('/api/custom-orders', (req, res) => {
+  app.post('/api/custom-orders', publicSubmitLimiter, (req, res) => {
     const customerName = cleanText(req.body?.customerName, 120);
     const customerPhone = cleanText(req.body?.customerPhone, 40);
     const garmentCategory = cleanText(req.body?.garmentCategory, 80);
@@ -430,7 +492,7 @@ async function startServer() {
     res.status(201).json({ referenceNumber: created.referenceNumber, createdAt: created.createdAt });
   });
 
-  app.post('/api/appointments', (req, res) => {
+  app.post('/api/appointments', publicSubmitLimiter, (req, res) => {
     const customerName = cleanText(req.body?.customerName, 120);
     const customerPhone = cleanText(req.body?.customerPhone, 40);
     const preferredDate = cleanText(req.body?.preferredDate, 80);
@@ -462,7 +524,7 @@ async function startServer() {
     res.status(201).json({ referenceNumber: created.referenceNumber, createdAt: created.createdAt });
   });
 
-  app.post('/api/contact', (req, res) => {
+  app.post('/api/contact', publicSubmitLimiter, (req, res) => {
     const name = cleanText(req.body?.name, 120);
     const email = cleanText(req.body?.email, 160);
     const phone = cleanText(req.body?.phone, 40);
@@ -502,9 +564,10 @@ async function startServer() {
       res.status(400).json({ error: 'Le nom de la maison est requis.' });
       return;
     }
+    const allowedDisplayFonts = ['Cormorant Garamond', 'Playfair Display', 'Plus Jakarta Sans'];
+    const allowedBodyFonts = ['Plus Jakarta Sans', 'DM Sans'];
     const merged: SiteConfig = {
       ...store.config,
-      ...incoming,
       companyName: cleanText(incoming.companyName, 120),
       founderName: cleanText(incoming.founderName ?? store.config.founderName, 120),
       sector: cleanText(incoming.sector ?? store.config.sector, 160),
@@ -517,9 +580,34 @@ async function startServer() {
       heroSecondaryCta: cleanText(incoming.heroSecondaryCta ?? store.config.heroSecondaryCta, 80),
       houseIntroTitle: cleanText(incoming.houseIntroTitle ?? store.config.houseIntroTitle, 200),
       houseIntroText: cleanText(incoming.houseIntroText ?? store.config.houseIntroText, 1000),
-      logoUrl: sanitizeSafeUrl(incoming.logoUrl, store.config.logoUrl),
+      logoUrl:
+        incoming.logoUrl === ''
+          ? ''
+          : sanitizeSafeUrl(incoming.logoUrl, store.config.logoUrl),
       heroImageUrl: sanitizeSafeUrl(incoming.heroImageUrl, store.config.heroImageUrl),
       aboutImageUrl: sanitizeSafeUrl(incoming.aboutImageUrl, store.config.aboutImageUrl),
+      stylistPhotoUrl:
+        incoming.stylistPhotoUrl === ''
+          ? ''
+          : sanitizeSafeUrl(
+              incoming.stylistPhotoUrl !== undefined
+                ? incoming.stylistPhotoUrl
+                : store.config.stylistPhotoUrl,
+              ''
+            ),
+      collectionsOverview: Array.isArray(incoming.collectionsOverview)
+        ? store.config.collectionsOverview.map((existingCol) => {
+            const match = incoming.collectionsOverview?.find((c) => c.slug === existingCol.slug);
+            if (!match) return existingCol;
+            return {
+              ...existingCol,
+              title: cleanText(match.title ?? existingCol.title, 100),
+              subtitle: cleanText(match.subtitle ?? existingCol.subtitle, 160),
+              description: cleanText(match.description ?? existingCol.description, 600),
+              imageUrl: sanitizeSafeUrl(match.imageUrl, existingCol.imageUrl),
+            };
+          })
+        : store.config.collectionsOverview,
       aboutHistory: cleanText(incoming.aboutHistory ?? store.config.aboutHistory, 1500),
       aboutVision: cleanText(incoming.aboutVision ?? store.config.aboutVision, 1000),
       aboutApproach: cleanText(incoming.aboutApproach ?? store.config.aboutApproach, 1000),
@@ -529,12 +617,28 @@ async function startServer() {
         1000
       ),
       theme: {
-        ...store.config.theme,
-        ...(incoming.theme || {}),
+        primaryColor: cleanHexColor(incoming.theme?.primaryColor, store.config.theme.primaryColor),
+        secondaryColor: cleanHexColor(
+          incoming.theme?.secondaryColor,
+          store.config.theme.secondaryColor
+        ),
+        accentColor: cleanHexColor(incoming.theme?.accentColor, store.config.theme.accentColor),
+        surfaceColor: cleanHexColor(incoming.theme?.surfaceColor, store.config.theme.surfaceColor),
+        surfaceAltColor: cleanHexColor(
+          incoming.theme?.surfaceAltColor,
+          store.config.theme.surfaceAltColor
+        ),
+        textColor: cleanHexColor(incoming.theme?.textColor, store.config.theme.textColor),
+        mutedColor: cleanHexColor(incoming.theme?.mutedColor, store.config.theme.mutedColor),
+        displayFont: allowedDisplayFonts.includes(incoming.theme?.displayFont || '')
+          ? (incoming.theme?.displayFont as string)
+          : store.config.theme.displayFont,
+        bodyFont: allowedBodyFonts.includes(incoming.theme?.bodyFont || '')
+          ? (incoming.theme?.bodyFont as string)
+          : store.config.theme.bodyFont,
       },
       contact: {
         ...store.config.contact,
-        ...(incoming.contact || {}),
         email: cleanText(incoming.contact?.email ?? store.config.contact.email, 160),
         phone: cleanText(incoming.contact?.phone ?? store.config.contact.phone, 50),
         whatsapp: cleanText(incoming.contact?.whatsapp ?? store.config.contact.whatsapp, 40),
@@ -544,7 +648,6 @@ async function startServer() {
         hours: cleanText(incoming.contact?.hours ?? store.config.contact.hours, 180),
         socialLinks: {
           ...store.config.contact.socialLinks,
-          ...(incoming.contact?.socialLinks || {}),
           instagram: sanitizeSafeUrl(incoming.contact?.socialLinks?.instagram, ''),
           facebook: sanitizeSafeUrl(incoming.contact?.socialLinks?.facebook, ''),
           tiktok: sanitizeSafeUrl(incoming.contact?.socialLinks?.tiktok, ''),
@@ -614,13 +717,25 @@ async function startServer() {
     const existing = store.products[idx];
     const b = req.body as Partial<ProductItem>;
     const category = store.categories.find((c) => c.id === (b.categoryId ?? existing.categoryId));
+    const collection: CollectionSlug =
+      b.collection === 'homme' ||
+      b.collection === 'femme' ||
+      b.collection === 'enfant' ||
+      b.collection === 'special'
+        ? b.collection
+        : existing.collection;
+    const availability: ProductAvailability =
+      b.availability === 'disponible' ||
+      b.availability === 'sur_commande' ||
+      b.availability === 'indisponible'
+        ? b.availability
+        : existing.availability;
     const updated: ProductItem = {
-      ...existing,
-      ...b,
       id: existing.id,
       name: cleanText(b.name ?? existing.name, 160),
       slug: slugify(b.slug || b.name || existing.name) || existing.slug,
       sku: cleanText(b.sku ?? existing.sku, 40),
+      collection,
       categoryId: category?.id || existing.categoryId,
       categoryName: category?.name || existing.categoryName,
       price:
@@ -636,13 +751,20 @@ async function startServer() {
             ? b.promoPrice
             : existing.promoPrice,
       currency: cleanText(b.currency ?? existing.currency, 10) || 'FCFA',
+      availability,
       stock: typeof b.stock === 'number' && b.stock >= 0 ? b.stock : existing.stock,
       sizes: Array.isArray(b.sizes) ? cleanStringArray(b.sizes, 30) : existing.sizes,
       colors: Array.isArray(b.colors) ? cleanStringArray(b.colors, 50) : existing.colors,
       fabrics: Array.isArray(b.fabrics) ? cleanStringArray(b.fabrics, 60) : existing.fabrics,
+      customizable: typeof b.customizable === 'boolean' ? b.customizable : existing.customizable,
+      published: typeof b.published === 'boolean' ? b.published : existing.published,
       shortDescription: cleanText(b.shortDescription ?? existing.shortDescription, 280),
       description: cleanText(b.description ?? existing.description, 2000),
-      imageUrl: sanitizeSafeUrl(b.imageUrl, existing.imageUrl),
+      imageUrl:
+        b.imageUrl === ''
+          ? ''
+          : sanitizeSafeUrl(b.imageUrl, existing.imageUrl),
+      featured: typeof b.featured === 'boolean' ? b.featured : existing.featured,
     };
     store.products[idx] = updated;
     persistStore();
@@ -713,13 +835,22 @@ async function startServer() {
       b.collection === 'homme' || b.collection === 'femme' || b.collection === 'enfant' || b.collection === 'special'
         ? b.collection
         : existing.collection;
+    const allowedMediaTypes: PortfolioProject['mediaType'][] = [
+      'Création',
+      'Shooting',
+      'Tissu & Broderie',
+      'Atelier',
+      'Défilé',
+      'Avant / Après',
+    ];
     const updated: PortfolioProject = {
-      ...existing,
-      ...b,
       id: existing.id,
       title: cleanText(b.title ?? existing.title, 180),
       slug: slugify(b.slug || b.title || existing.title) || existing.slug,
       collection,
+      mediaType: allowedMediaTypes.includes(b.mediaType as PortfolioProject['mediaType'])
+        ? (b.mediaType as PortfolioProject['mediaType'])
+        : existing.mediaType,
       categoryId: `gal-${collection}`,
       categoryName:
         collection === 'homme'
@@ -734,7 +865,13 @@ async function startServer() {
       completionDate: cleanText(b.completionDate ?? existing.completionDate, 60),
       summary: cleanText(b.summary ?? existing.summary, 400),
       details: cleanText(b.details ?? existing.details, 1000),
-      imageUrl: sanitizeSafeUrl(b.imageUrl, existing.imageUrl),
+      imageUrl:
+        b.imageUrl === ''
+          ? ''
+          : sanitizeSafeUrl(b.imageUrl, existing.imageUrl),
+      isDemoVisual: typeof b.isDemoVisual === 'boolean' ? b.isDemoVisual : existing.isDemoVisual,
+      published: typeof b.published === 'boolean' ? b.published : existing.published,
+      featured: typeof b.featured === 'boolean' ? b.featured : existing.featured,
     };
     store.projects[idx] = updated;
     persistStore();
@@ -786,8 +923,6 @@ async function startServer() {
     const existing = store.services[idx];
     const b = req.body as Partial<ServiceItem>;
     const updated: ServiceItem = {
-      ...existing,
-      ...b,
       id: existing.id,
       number: cleanText(b.number ?? existing.number, 6),
       title: cleanText(b.title ?? existing.title, 160),
@@ -800,6 +935,7 @@ async function startServer() {
       priceLabel: cleanText(b.priceLabel ?? existing.priceLabel, 80),
       duration: cleanText(b.duration ?? existing.duration, 80),
       imageUrl: sanitizeSafeUrl(b.imageUrl, existing.imageUrl || ''),
+      featured: typeof b.featured === 'boolean' ? b.featured : existing.featured,
     };
     store.services[idx] = updated;
     persistStore();
@@ -867,13 +1003,12 @@ async function startServer() {
     const existing = store.testimonials[idx];
     const b = req.body as Partial<TestimonialItem>;
     const updated: TestimonialItem = {
-      ...existing,
-      ...b,
       id: existing.id,
       authorName: cleanText(b.authorName ?? existing.authorName, 120),
       authorRole: cleanText(b.authorRole ?? existing.authorRole, 120),
       occasion: cleanText(b.occasion ?? existing.occasion, 120),
       quote: cleanText(b.quote ?? existing.quote, 800),
+      published: typeof b.published === 'boolean' ? b.published : existing.published,
     };
     store.testimonials[idx] = updated;
     persistStore();

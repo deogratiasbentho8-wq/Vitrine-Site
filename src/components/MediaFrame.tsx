@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Layers } from 'lucide-react';
 
 interface MediaFrameProps {
@@ -7,6 +7,8 @@ interface MediaFrameProps {
   className?: string;
   imgClassName?: string;
   aspectClass?: string;
+  objectPosition?: 'top' | 'center' | 'bottom';
+  priority?: boolean;
   fallbackLabel?: string;
 }
 
@@ -16,11 +18,23 @@ export function MediaFrame({
   className = '',
   imgClassName = '',
   aspectClass = 'aspect-[4/3]',
+  objectPosition = 'center',
+  priority = false,
   fallbackLabel,
 }: MediaFrameProps) {
   const [failed, setFailed] = useState(false);
 
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
   const showFallback = !src || failed;
+  const posClass =
+    objectPosition === 'top'
+      ? 'object-top'
+      : objectPosition === 'bottom'
+        ? 'object-bottom'
+        : 'object-center';
 
   return (
     <div
@@ -43,10 +57,10 @@ export function MediaFrame({
         <img
           src={src}
           alt={alt}
-          loading="lazy"
+          loading={priority ? 'eager' : 'lazy'}
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
-          className={`h-full w-full object-cover transition-transform duration-500 ease-out ${imgClassName}`}
+          className={`h-full w-full object-cover ${posClass} transition-transform duration-500 ease-out ${imgClassName}`}
         />
       )}
     </div>

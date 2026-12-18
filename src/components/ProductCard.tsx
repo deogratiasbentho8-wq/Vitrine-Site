@@ -30,7 +30,8 @@ export function ProductCard({ product }: ProductCardProps) {
         <MediaFrame
           src={product.imageUrl}
           alt={product.name}
-          aspectClass="aspect-[4/3]"
+          aspectClass="aspect-[3/4]"
+          objectPosition="top"
           imgClassName="group-hover:scale-[1.03]"
           fallbackLabel={product.name}
         />

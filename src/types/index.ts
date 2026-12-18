@@ -66,6 +66,7 @@ export interface SiteConfig {
   houseIntroTitle: string;
   houseIntroText: string;
   aboutImageUrl: string;
+  stylistPhotoUrl?: string;
   aboutHistory: string;
   aboutVision: string;
   aboutApproach: string;

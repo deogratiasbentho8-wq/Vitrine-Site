@@ -22,13 +22,20 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-black/8 bg-[var(--brand-surface)]/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
-        {/* Zone 1 : Wordmark BOB COUTURE */}
+        {/* Zone 1 : Logo & Wordmark BOB COUTURE */}
         <Link
           to="/"
           onClick={() => setMobileOpen(false)}
-          className="font-display text-2xl font-semibold tracking-[0.06em] text-[var(--brand-primary)] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--brand-accent)]"
+          className="flex items-center gap-2.5 font-display text-2xl font-semibold tracking-[0.06em] text-[var(--brand-primary)] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--brand-accent)]"
         >
-          {config.companyName}
+          {config.logoUrl && (
+            <img
+              src={config.logoUrl}
+              alt={`Logo ${config.companyName}`}
+              className="h-9 w-9 rounded-full border border-[#C8A96A]/65 bg-[#FAF7F2] object-cover shrink-0"
+            />
+          )}
+          <span>{config.companyName}</span>
         </Link>
 
         {/* Zone 2 : 5 liens sobres sur une ligne */}

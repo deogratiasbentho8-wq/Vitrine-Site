@@ -38,7 +38,7 @@ const EMPTY_PROJECT: GalleryFormState = {
   completionDate: '',
   summary: '',
   details: '',
-  imageUrl: BOB_ASSETS.heroEditorial as string,
+  imageUrl: BOB_ASSETS.magHeroPortrait as string,
   isDemoVisual: false,
   published: true,
   featured: true,
@@ -270,11 +270,21 @@ export function AdminProjects({ token, projects, onChanged }: AdminProjectsProps
               />
             </div>
             {form.imageUrl && (
-              <img
-                src={form.imageUrl}
-                alt="Aperçu"
-                className="h-24 w-24 border border-slate-200 object-cover"
-              />
+              <div className="flex items-center gap-3 pt-1">
+                <img
+                  src={form.imageUrl}
+                  alt="Aperçu"
+                  className="h-24 w-24 border border-slate-200 object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => setForm((prev) => ({ ...prev, imageUrl: '' }))}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-red-700 hover:underline cursor-pointer"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>Supprimer cette photo</span>
+                </button>
+              </div>
             )}
           </div>
 
