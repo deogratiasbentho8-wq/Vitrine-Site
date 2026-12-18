@@ -36,32 +36,42 @@ export function AnimatedWavesCanvas({
 
     const darkWaves: WaveRibbon[] = [
       {
-        amplitude: 34 * intensity,
-        frequency: 0.0022,
-        speed: 0.007,
-        yRatio: 0.34,
-        phase: 0,
-        lineWidth: 1.4,
-        stroke: 'rgba(200, 169, 106, 0.34)',
+        amplitude: 42 * intensity,
+        frequency: 0.0019,
+        speed: 0.011,
+        yRatio: 0.22,
+        phase: 0.2,
+        lineWidth: 1.5,
+        stroke: 'rgba(200, 169, 106, 0.38)',
         fill: 'rgba(200, 169, 106, 0.045)',
       },
       {
-        amplitude: 46 * intensity,
-        frequency: 0.0017,
-        speed: -0.0055,
-        yRatio: 0.54,
-        phase: 1.8,
-        lineWidth: 1.1,
-        stroke: 'rgba(250, 247, 242, 0.14)',
-        fill: 'rgba(237, 230, 218, 0.028)',
+        amplitude: 56 * intensity,
+        frequency: 0.0014,
+        speed: -0.0085,
+        yRatio: 0.44,
+        phase: 1.7,
+        lineWidth: 1.2,
+        stroke: 'rgba(244, 239, 230, 0.16)',
+        fill: 'rgba(244, 239, 230, 0.025)',
       },
       {
-        amplitude: 28 * intensity,
-        frequency: 0.0028,
-        speed: 0.009,
-        yRatio: 0.74,
-        phase: 3.4,
-        lineWidth: 1.6,
+        amplitude: 38 * intensity,
+        frequency: 0.0023,
+        speed: 0.013,
+        yRatio: 0.64,
+        phase: 3.1,
+        lineWidth: 1.7,
+        stroke: 'rgba(200, 169, 106, 0.32)',
+        fill: 'rgba(139, 74, 43, 0.04)',
+      },
+      {
+        amplitude: 30 * intensity,
+        frequency: 0.0029,
+        speed: -0.0105,
+        yRatio: 0.82,
+        phase: 4.7,
+        lineWidth: 1.15,
         stroke: 'rgba(200, 169, 106, 0.24)',
         fill: 'rgba(200, 169, 106, 0.035)',
       },
@@ -69,34 +79,34 @@ export function AnimatedWavesCanvas({
 
     const lightWaves: WaveRibbon[] = [
       {
-        amplitude: 30 * intensity,
+        amplitude: 36 * intensity,
         frequency: 0.0018,
-        speed: 0.005,
+        speed: 0.009,
         yRatio: 0.28,
         phase: 0.6,
-        lineWidth: 1.2,
-        stroke: 'rgba(200, 169, 106, 0.26)',
-        fill: 'rgba(200, 169, 106, 0.04)',
+        lineWidth: 1.35,
+        stroke: 'rgba(200, 169, 106, 0.34)',
+        fill: 'rgba(200, 169, 106, 0.07)',
       },
       {
-        amplitude: 42 * intensity,
+        amplitude: 48 * intensity,
         frequency: 0.0014,
-        speed: -0.004,
+        speed: -0.007,
         yRatio: 0.56,
         phase: 2.3,
-        lineWidth: 1.0,
-        stroke: 'rgba(139, 74, 43, 0.12)',
-        fill: 'rgba(237, 230, 218, 0.22)',
+        lineWidth: 1.15,
+        stroke: 'rgba(139, 74, 43, 0.16)',
+        fill: 'rgba(237, 230, 218, 0.26)',
       },
       {
-        amplitude: 24 * intensity,
+        amplitude: 28 * intensity,
         frequency: 0.0024,
-        speed: 0.0065,
+        speed: 0.011,
         yRatio: 0.8,
         phase: 4.1,
-        lineWidth: 1.1,
-        stroke: 'rgba(200, 169, 106, 0.2)',
-        fill: 'rgba(200, 169, 106, 0.03)',
+        lineWidth: 1.2,
+        stroke: 'rgba(200, 169, 106, 0.26)',
+        fill: 'rgba(200, 169, 106, 0.05)',
       },
     ];
 
@@ -123,6 +133,24 @@ export function AnimatedWavesCanvas({
     const drawFrame = (timeStep: number) => {
       ctx.clearRect(0, 0, width, height);
 
+      if (variant === 'dark') {
+        const driftX = width * (0.62 + Math.sin(timeStep * 0.0035) * 0.12);
+        const driftY = height * (0.28 + Math.cos(timeStep * 0.0028) * 0.08);
+        const halo = ctx.createRadialGradient(
+          driftX,
+          driftY,
+          10,
+          driftX,
+          driftY,
+          Math.max(width, height) * 0.55
+        );
+        halo.addColorStop(0, 'rgba(200, 169, 106, 0.11)');
+        halo.addColorStop(0.5, 'rgba(139, 74, 43, 0.04)');
+        halo.addColorStop(1, 'rgba(25, 23, 21, 0)');
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, width, height);
+      }
+
       for (let w = 0; w < waves.length; w += 1) {
         const wave = waves[w];
         const baseY = height * wave.yRatio;
@@ -135,7 +163,7 @@ export function AnimatedWavesCanvas({
           const primary = Math.sin(x * wave.frequency + timeStep * wave.speed + wave.phase);
           const harmonic =
             Math.cos(x * (wave.frequency * 0.65) - timeStep * (wave.speed * 0.8) + wave.phase) *
-            0.42;
+            0.46;
           const y = baseY + (primary + harmonic) * wave.amplitude;
           ctx.lineTo(x, y);
         }
@@ -150,7 +178,7 @@ export function AnimatedWavesCanvas({
           const primary = Math.sin(x * wave.frequency + timeStep * wave.speed + wave.phase);
           const harmonic =
             Math.cos(x * (wave.frequency * 0.65) - timeStep * (wave.speed * 0.8) + wave.phase) *
-            0.42;
+            0.46;
           const y = baseY + (primary + harmonic) * wave.amplitude;
           if (x === 0) {
             ctx.moveTo(x, y);

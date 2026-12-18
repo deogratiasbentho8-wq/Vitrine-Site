@@ -179,6 +179,7 @@ export interface OrderRequest {
   notes?: string;
   items: OrderLineItem[];
   totalAmount: number;
+  totalLabel?: string;
   currency: string;
   source: 'whatsapp' | 'devis' | 'boutique';
 }

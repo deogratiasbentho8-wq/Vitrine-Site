@@ -25,7 +25,7 @@ export function ProjectCard({
       : 'top');
 
   return (
-    <article className="group flex h-full flex-col border border-black/10 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-black/25">
+    <article className="group flex h-full flex-col border border-[var(--brand-border)] bg-[var(--brand-card)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--brand-border-strong)]">
       <button
         type="button"
         onClick={() => onSelect?.(project)}
@@ -41,7 +41,7 @@ export function ProjectCard({
         />
 
         {editorialOverlay && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent px-5 pt-12 pb-4 text-[#FAF7F2]">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-5 pt-12 pb-4 text-[#FAF7F2]">
             <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#C8A96A]">
               {project.categoryName} · {project.mediaType}
             </div>
@@ -53,7 +53,7 @@ export function ProjectCard({
 
         <span
           aria-hidden="true"
-          className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center bg-black/65 text-[#FAF7F2] opacity-0 transition-opacity group-hover:opacity-100"
+          className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center bg-black/70 text-[#FAF7F2] opacity-0 transition-opacity group-hover:opacity-100"
         >
           <Maximize2 className="h-4 w-4" />
         </span>
@@ -74,7 +74,7 @@ export function ProjectCard({
           </div>
 
           {!editorialOverlay && (
-            <h3 className="font-display text-2xl font-semibold leading-snug text-[var(--brand-primary)]">
+            <h3 className="font-display text-2xl font-semibold leading-snug text-[var(--brand-heading)]">
               {project.title}
             </h3>
           )}
@@ -82,7 +82,7 @@ export function ProjectCard({
           <p className="text-sm leading-relaxed text-[var(--brand-muted)]">{project.summary}</p>
         </div>
 
-        <div className="mt-4 border-t border-black/8 pt-3.5 space-y-2">
+        <div className="mt-4 border-t border-[var(--brand-border)] pt-3.5 space-y-2">
           {project.fabricsUsed && (
             <div className="text-xs text-[var(--brand-ink)]">
               Matières : {project.fabricsUsed}
@@ -92,7 +92,7 @@ export function ProjectCard({
             <button
               type="button"
               onClick={() => onSelect(project)}
-              className="text-xs font-semibold text-[var(--brand-primary)] hover:text-[var(--brand-accent)] cursor-pointer"
+              className="text-xs font-semibold text-[var(--brand-accent)] hover:text-[var(--brand-heading)] cursor-pointer"
             >
               Agrandir la photographie
             </button>

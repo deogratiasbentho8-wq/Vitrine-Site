@@ -68,13 +68,13 @@ export function Contact() {
         canonicalPath="/contact"
       />
 
-      <section className="border-b border-black/8 bg-[var(--brand-surface)] py-14 lg:py-16">
+      <section className="border-b border-[var(--brand-border)] bg-[var(--brand-surface-glass)] py-14 lg:py-16">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl space-y-3">
-            <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--brand-muted)]">
+            <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--brand-accent)]">
               Contact &amp; Atelier · {config.companyName}
             </p>
-            <h1 className="font-display headline-balance text-4xl font-semibold text-[var(--brand-primary)] sm:text-5xl">
+            <h1 className="font-display headline-balance text-4xl font-semibold text-[var(--brand-heading)] sm:text-5xl">
               Contacter la maison
             </h1>
             <p className="text-base leading-relaxed text-[var(--brand-muted)]">
@@ -84,27 +84,27 @@ export function Contact() {
         </div>
       </section>
 
-      <section className="bg-white py-16">
+      <section className="bg-[var(--brand-surface-alt-glass)] py-16">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-12">
-            <div className="border border-black/10 bg-[var(--brand-surface)] p-6 sm:p-8 lg:col-span-7">
-              <h2 className="font-display text-2xl font-semibold text-[var(--brand-primary)]">
+            <div className="border border-[var(--brand-border)] bg-[var(--brand-card)] p-6 sm:p-8 lg:col-span-7">
+              <h2 className="font-display text-2xl font-semibold text-[var(--brand-heading)]">
                 Envoyer un message
               </h2>
 
               {submitted ? (
-                <div className="mt-6 border border-emerald-700/25 bg-emerald-50 p-6 space-y-3">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-emerald-800">
+                <div className="mt-6 border border-emerald-500/35 bg-emerald-950/40 p-6 space-y-3">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-emerald-300">
                     <CheckCircle2 className="h-5 w-5" />
                     <span>Message enregistré avec succès</span>
                   </div>
-                  <p className="text-sm leading-relaxed text-emerald-950/80">
+                  <p className="text-sm leading-relaxed text-[var(--brand-ink)]/85">
                     Votre message a été transmis et apparaît dans l’espace administrateur.
                   </p>
                   <button
                     type="button"
                     onClick={() => setSubmitted(false)}
-                    className="inline-flex h-10 items-center bg-[var(--brand-primary)] px-4 text-xs font-medium text-[#FAF7F2] cursor-pointer"
+                    className="inline-flex h-10 items-center bg-[var(--brand-btn-bg)] px-4 text-xs font-semibold text-[var(--brand-btn-text)] cursor-pointer"
                   >
                     Envoyer un autre message
                   </button>
@@ -112,7 +112,7 @@ export function Contact() {
               ) : (
                 <form onSubmit={handleSubmit} className="mt-6 space-y-4">
                   {error && (
-                    <div className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                    <div className="border border-red-400/40 bg-red-950/40 px-4 py-3 text-sm text-red-200">
                       {error}
                     </div>
                   )}
@@ -127,7 +127,7 @@ export function Contact() {
                         required
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        className="h-11 w-full border border-black/15 bg-white px-3.5 text-sm outline-none focus:border-[var(--brand-primary)]"
+                        className="h-11 w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] px-3.5 text-sm text-[var(--brand-ink)] outline-none focus:border-[var(--brand-accent)]"
                       />
                     </div>
                     <div>
@@ -139,7 +139,7 @@ export function Contact() {
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="h-11 w-full border border-black/15 bg-white px-3.5 text-sm outline-none focus:border-[var(--brand-primary)]"
+                        className="h-11 w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] px-3.5 text-sm text-[var(--brand-ink)] outline-none focus:border-[var(--brand-accent)]"
                       />
                     </div>
                   </div>
@@ -153,7 +153,7 @@ export function Contact() {
                         type="tel"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        className="h-11 w-full border border-black/15 bg-white px-3.5 text-sm outline-none focus:border-[var(--brand-primary)]"
+                        className="h-11 w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] px-3.5 text-sm text-[var(--brand-ink)] outline-none focus:border-[var(--brand-accent)]"
                       />
                     </div>
                     <div>
@@ -165,7 +165,7 @@ export function Contact() {
                         required
                         value={subject}
                         onChange={(e) => setSubject(e.target.value)}
-                        className="h-11 w-full border border-black/15 bg-white px-3.5 text-sm outline-none focus:border-[var(--brand-primary)]"
+                        className="h-11 w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] px-3.5 text-sm text-[var(--brand-ink)] outline-none focus:border-[var(--brand-accent)]"
                       />
                     </div>
                   </div>
@@ -179,14 +179,14 @@ export function Contact() {
                       required
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      className="w-full border border-black/15 bg-white p-3.5 text-sm outline-none focus:border-[var(--brand-primary)]"
+                      className="w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] p-3.5 text-sm text-[var(--brand-ink)] outline-none focus:border-[var(--brand-accent)]"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex h-11 items-center bg-[var(--brand-primary)] px-7 text-sm font-medium text-[#FAF7F2] transition-colors hover:bg-[var(--brand-secondary)] disabled:opacity-60 cursor-pointer"
+                    className="inline-flex h-11 items-center bg-[var(--brand-btn-bg)] px-7 text-sm font-semibold text-[var(--brand-btn-text)] transition-colors hover:bg-[var(--brand-btn-hover)] disabled:opacity-60 cursor-pointer"
                   >
                     {submitting ? 'Envoi en cours...' : 'Envoyer le message'}
                   </button>
@@ -195,8 +195,8 @@ export function Contact() {
             </div>
 
             <div className="space-y-6 lg:col-span-5">
-              <div className="border border-black/10 bg-[var(--brand-surface)] p-6 sm:p-8 space-y-5">
-                <h2 className="font-display text-2xl font-semibold text-[var(--brand-primary)]">
+              <div className="border border-[var(--brand-border)] bg-[var(--brand-card)] p-6 sm:p-8 space-y-5">
+                <h2 className="font-display text-2xl font-semibold text-[var(--brand-heading)]">
                   Coordonnées de l’atelier
                 </h2>
 
@@ -217,7 +217,7 @@ export function Contact() {
                       {config.contact.phone ? (
                         <a
                           href={`tel:${config.contact.phone}`}
-                          className="text-[var(--brand-muted)] hover:text-[var(--brand-primary)]"
+                          className="text-[var(--brand-muted)] hover:text-[var(--brand-accent)]"
                         >
                           {config.contact.phone}
                         </a>
@@ -233,7 +233,7 @@ export function Contact() {
                       {config.contact.email ? (
                         <a
                           href={`mailto:${config.contact.email}`}
-                          className="text-[var(--brand-muted)] hover:text-[var(--brand-primary)]"
+                          className="text-[var(--brand-muted)] hover:text-[var(--brand-accent)]"
                         >
                           {config.contact.email}
                         </a>
@@ -251,7 +251,7 @@ export function Contact() {
                   </li>
                 </ul>
 
-                <div className="border-t border-black/10 pt-5 space-y-3">
+                <div className="border-t border-[var(--brand-border)] pt-5 space-y-3">
                   <div className="text-xs font-medium uppercase tracking-wider text-[var(--brand-muted)]">
                     WhatsApp direct
                   </div>
@@ -259,7 +259,7 @@ export function Contact() {
                 </div>
               </div>
 
-              <div className="border border-black/10 bg-[var(--brand-primary)] p-6 text-[#FAF7F2] space-y-3">
+              <div className="border border-[var(--brand-border)] bg-[var(--brand-primary)]/90 p-6 text-[#FAF7F2] space-y-3">
                 <div className="text-xs uppercase tracking-[0.14em] text-[#C8A96A]">
                   Réseaux sociaux officiels
                 </div>

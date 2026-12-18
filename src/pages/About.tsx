@@ -1,7 +1,6 @@
 import React from 'react';
 import { Scissors } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { AnimatedWavesCanvas } from '../components/AnimatedWavesCanvas.tsx';
 import { MediaFrame } from '../components/MediaFrame.tsx';
 import { SeoHead } from '../components/SeoHead.tsx';
 import { useStudio } from '../context/StudioContext.tsx';
@@ -20,17 +19,14 @@ export function About() {
       />
 
       {/* Section Atelier de couture africain */}
-      <section className="relative overflow-hidden border-b border-black/8 bg-[var(--brand-surface)] py-14 lg:py-20">
-        <div className="pointer-events-none absolute inset-0 z-0 opacity-75">
-          <AnimatedWavesCanvas variant="light" intensity={0.8} />
-        </div>
-        <div className="relative z-10 mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+      <section className="border-b border-[var(--brand-border)] bg-[var(--brand-surface-glass)] py-14 lg:py-20">
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <div className="grid items-stretch gap-12 lg:grid-cols-12">
             <div className="flex flex-col justify-center space-y-6 lg:col-span-6">
               <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--brand-accent)]">
                 La Maison &amp; L’Atelier · {config.companyName}
               </p>
-              <h1 className="font-display headline-balance text-4xl font-semibold leading-tight text-[var(--brand-primary)] sm:text-5xl">
+              <h1 className="font-display headline-balance text-4xl font-semibold leading-tight text-[var(--brand-heading)] sm:text-5xl">
                 {config.slogan}
               </h1>
               <p className="text-base leading-relaxed text-[var(--brand-muted)]">
@@ -42,13 +38,13 @@ export function About() {
               <div className="flex flex-wrap gap-3 pt-2">
                 <Link
                   to="/rendez-vous"
-                  className="inline-flex h-11 items-center bg-[var(--brand-primary)] px-6 text-xs font-medium text-[#FAF7F2] hover:bg-[var(--brand-secondary)] whitespace-nowrap"
+                  className="inline-flex h-11 items-center bg-[var(--brand-btn-bg)] px-6 text-xs font-semibold text-[var(--brand-btn-text)] hover:bg-[var(--brand-btn-hover)] whitespace-nowrap"
                 >
                   Prendre rendez-vous à l’atelier
                 </Link>
                 <Link
                   to="/collections"
-                  className="inline-flex h-11 items-center border border-black/15 px-6 text-xs font-medium text-[var(--brand-primary)] hover:border-[var(--brand-primary)] whitespace-nowrap"
+                  className="inline-flex h-11 items-center border border-[var(--brand-border-strong)] px-6 text-xs font-medium text-[var(--brand-heading)] hover:border-[var(--brand-accent)] hover:text-[var(--brand-accent)] whitespace-nowrap"
                 >
                   Voir les collections
                 </Link>
@@ -56,7 +52,7 @@ export function About() {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="h-full border border-black/10 bg-white p-2 space-y-2">
+              <div className="h-full border border-[var(--brand-border)] bg-[var(--brand-card)] p-2 space-y-2">
                 <MediaFrame
                   src={config.aboutImageUrl}
                   alt={`Atelier de haute couture africaine ${config.companyName}`}
@@ -74,11 +70,11 @@ export function About() {
       </section>
 
       {/* Espace dédié pour la véritable photographie du styliste */}
-      <section className="border-b border-black/8 bg-white py-16">
+      <section className="border-b border-[var(--brand-border)] bg-[var(--brand-surface-alt-glass)] py-16">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <div className="border border-black/10 bg-[var(--brand-surface)] p-2">
+              <div className="border border-[var(--brand-border)] bg-[var(--brand-card)] p-2">
                 {config.stylistPhotoUrl ? (
                   <MediaFrame
                     src={config.stylistPhotoUrl}
@@ -92,7 +88,7 @@ export function About() {
                     fallbackLabel={config.companyName}
                   />
                 ) : (
-                  <div className="flex aspect-[3/4] flex-col items-center justify-center border border-dashed border-[#C8A96A]/60 bg-[#0B0B0C] p-8 text-center text-[#FAF7F2]">
+                  <div className="flex aspect-[3/4] flex-col items-center justify-center border border-dashed border-[#C8A96A]/55 bg-[#12100F] p-8 text-center text-[#FAF7F2]">
                     <div className="mb-4 flex h-14 w-14 items-center justify-center border border-[#C8A96A]/45 text-[#C8A96A]">
                       <Scissors className="h-6 w-6" strokeWidth={1.5} />
                     </div>
@@ -112,17 +108,17 @@ export function About() {
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--brand-accent)]">
                   Direction Artistique &amp; Stylisme
                 </p>
-                <h2 className="font-display text-3xl font-semibold text-[var(--brand-primary)] sm:text-4xl">
+                <h2 className="font-display text-3xl font-semibold text-[var(--brand-heading)] sm:text-4xl">
                   {config.founderName || `${config.companyName} — Direction de création`}
                 </h2>
               </div>
 
               <div className="grid gap-6 sm:grid-cols-2">
-                <div className="border border-black/10 bg-[var(--brand-surface)] p-6 space-y-2">
+                <div className="border border-[var(--brand-border)] bg-[var(--brand-card)] p-6 space-y-2">
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-accent)]">
                     Notre vision
                   </p>
-                  <h3 className="font-display text-2xl font-semibold text-[var(--brand-primary)]">
+                  <h3 className="font-display text-2xl font-semibold text-[var(--brand-heading)]">
                     Rayonnement international
                   </h3>
                   <p className="text-sm leading-relaxed text-[var(--brand-muted)]">
@@ -130,11 +126,11 @@ export function About() {
                   </p>
                 </div>
 
-                <div className="border border-black/10 bg-[var(--brand-surface)] p-6 space-y-2">
+                <div className="border border-[var(--brand-border)] bg-[var(--brand-card)] p-6 space-y-2">
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-accent)]">
                     Approche de la création
                   </p>
-                  <h3 className="font-display text-2xl font-semibold text-[var(--brand-primary)]">
+                  <h3 className="font-display text-2xl font-semibold text-[var(--brand-heading)]">
                     Du tissu au tombé final
                   </h3>
                   <p className="text-sm leading-relaxed text-[var(--brand-muted)]">
@@ -148,14 +144,14 @@ export function About() {
       </section>
 
       {/* Savoir-faire & Engagement mode africaine */}
-      <section className="border-b border-black/8 bg-[var(--brand-surface)] py-16">
+      <section className="border-b border-[var(--brand-border)] bg-[var(--brand-surface-glass)] py-16">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 md:grid-cols-2">
-            <div className="border border-black/10 bg-white p-8 space-y-3">
+            <div className="border border-[var(--brand-border)] bg-[var(--brand-card)] p-8 space-y-3">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-accent)]">
                 Savoir-faire d’atelier
               </p>
-              <h2 className="font-display text-3xl font-semibold text-[var(--brand-primary)]">
+              <h2 className="font-display text-3xl font-semibold text-[var(--brand-heading)]">
                 Précision de coupe et finitions main
               </h2>
               <p className="text-sm leading-relaxed text-[var(--brand-muted)]">
@@ -163,11 +159,11 @@ export function About() {
               </p>
             </div>
 
-            <div className="border border-black/10 bg-white p-8 space-y-3">
+            <div className="border border-[var(--brand-border)] bg-[var(--brand-card)] p-8 space-y-3">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-accent)]">
                 Engagement culturel
               </p>
-              <h2 className="font-display text-3xl font-semibold text-[var(--brand-primary)]">
+              <h2 className="font-display text-3xl font-semibold text-[var(--brand-heading)]">
                 Valorisation de la mode africaine
               </h2>
               <p className="text-sm leading-relaxed text-[var(--brand-muted)]">
@@ -179,13 +175,13 @@ export function About() {
       </section>
 
       {/* Valeurs */}
-      <section className="bg-white py-16">
+      <section className="bg-[var(--brand-surface-alt-glass)] py-16">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <div className="mb-10 max-w-xl space-y-2">
             <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--brand-muted)]">
               Principes de la maison
             </p>
-            <h2 className="font-display text-3xl font-semibold text-[var(--brand-primary)]">
+            <h2 className="font-display text-3xl font-semibold text-[var(--brand-heading)]">
               Nos valeurs
             </h2>
           </div>
@@ -194,12 +190,12 @@ export function About() {
             {config.aboutValues.map((val, index) => (
               <div
                 key={val.title}
-                className="border border-black/10 bg-[var(--brand-surface)] p-6 space-y-3"
+                className="border border-[var(--brand-border)] bg-[var(--brand-card)] p-6 space-y-3"
               >
                 <div className="font-mono-tabular text-xs font-medium text-[var(--brand-accent)]">
                   0{index + 1}
                 </div>
-                <h3 className="font-display text-2xl font-semibold text-[var(--brand-primary)]">
+                <h3 className="font-display text-2xl font-semibold text-[var(--brand-heading)]">
                   {val.title}
                 </h3>
                 <p className="text-sm leading-relaxed text-[var(--brand-muted)]">

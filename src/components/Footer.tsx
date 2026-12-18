@@ -19,7 +19,7 @@ export function Footer() {
     .join(', ');
 
   return (
-    <footer className="border-t border-black/10 bg-[var(--brand-primary)] text-[#FAF7F2]">
+    <footer className="border-t border-[var(--brand-border)] bg-[var(--brand-primary)]/95 text-[#FAF7F2]">
       <div className="mx-auto max-w-[1320px] px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4 space-y-4">

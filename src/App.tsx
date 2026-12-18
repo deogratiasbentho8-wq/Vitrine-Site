@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AdminDashboard } from './admin/Dashboard.tsx';
+import { AnimatedWavesCanvas } from './components/AnimatedWavesCanvas.tsx';
 import { CartDrawer } from './components/CartDrawer.tsx';
 import { Footer } from './components/Footer.tsx';
 import { Navbar } from './components/Navbar.tsx';
@@ -31,8 +32,8 @@ function ToastBanner() {
 
   const toneClass =
     toast.tone === 'error'
-      ? 'border-red-300 bg-red-50 text-red-900'
-      : 'border-[#C8A96A]/40 bg-[#0B0B0C] text-[#FAF7F2]';
+      ? 'border-red-400/50 bg-[#2A1515] text-red-100'
+      : 'border-[#C8A96A]/45 bg-[#12100F] text-[#F4EFE6]';
 
   return (
     <div
@@ -58,10 +59,18 @@ function AppLayout() {
   const isAdminRoute = pathname.startsWith('/admin');
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--brand-surface)] text-[var(--brand-ink)]">
+    <div className="relative flex min-h-screen flex-col bg-[var(--brand-surface)] text-[var(--brand-ink)]">
+      {!isAdminRoute && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0 opacity-90"
+        >
+          <AnimatedWavesCanvas variant="dark" intensity={1.08} />
+        </div>
+      )}
       <ScrollToTop />
       <Navbar />
-      <div className="flex-1">
+      <div className="relative z-10 flex-1">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/collections" element={<Collections />} />
@@ -78,7 +87,9 @@ function AppLayout() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
-      <Footer />
+      <div className="relative z-10">
+        <Footer />
+      </div>
       <CartDrawer />
       {!isAdminRoute && <WhatsAppButton floating />}
       <ToastBanner />

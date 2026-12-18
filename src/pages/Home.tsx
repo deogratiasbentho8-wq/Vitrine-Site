@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Calendar, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { AnimatedWavesCanvas } from '../components/AnimatedWavesCanvas.tsx';
 import { Hero } from '../components/Hero.tsx';
 import { MediaFrame } from '../components/MediaFrame.tsx';
 import { ProductCard } from '../components/ProductCard.tsx';
@@ -59,28 +58,24 @@ export function Home() {
       {/* 1. Ouverture éditoriale 100% typographique */}
       <Hero />
 
-      {/* 2. Manifeste de la Maison & Matières Nobles (pause typographique avant l'image) */}
-      <section className="relative overflow-hidden border-b border-[#C8A96A]/20 bg-[var(--brand-primary)] py-20 text-[#FAF7F2] lg:py-28">
-        <div className="pointer-events-none absolute inset-0 z-0 opacity-65">
-          <AnimatedWavesCanvas variant="dark" intensity={0.7} />
-        </div>
-
-        <div className="relative z-10 mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+      {/* 2. Manifeste de la Maison & Matières Nobles */}
+      <section className="border-b border-[var(--brand-border)] bg-[var(--brand-surface-alt-glass)] py-20 lg:py-28">
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
             <div className="space-y-6 lg:col-span-5">
-              <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[#C8A96A]">
+              <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[var(--brand-accent)]">
                 Identité &amp; Matières
               </p>
-              <h2 className="font-display headline-balance text-3xl font-medium leading-[1.08] text-[#FAF7F2] sm:text-4xl lg:text-5xl">
+              <h2 className="font-display headline-balance text-3xl font-medium leading-[1.08] text-[var(--brand-heading)] sm:text-4xl lg:text-5xl">
                 {config.houseIntroTitle}
               </h2>
-              <p className="text-sm leading-relaxed text-[#FAF7F2]/75 sm:text-base">
+              <p className="text-sm leading-relaxed text-[var(--brand-muted)] sm:text-base">
                 {config.houseIntroText}
               </p>
               <div className="pt-2">
                 <Link
                   to="/a-propos"
-                  className="inline-flex items-center gap-2.5 border-b border-[#C8A96A]/60 pb-1.5 text-xs font-medium uppercase tracking-[0.16em] text-[#C8A96A] transition-colors hover:border-[#FAF7F2] hover:text-[#FAF7F2]"
+                  className="inline-flex items-center gap-2.5 border-b border-[var(--brand-accent)]/65 pb-1.5 text-xs font-medium uppercase tracking-[0.16em] text-[var(--brand-accent)] transition-colors hover:border-[var(--brand-heading)] hover:text-[var(--brand-heading)]"
                 >
                   <span>Découvrir l’esprit de la maison</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -88,19 +83,19 @@ export function Home() {
               </div>
             </div>
 
-            <div className="lg:col-span-6 lg:col-start-7 divide-y divide-[#FAF7F2]/12 border-t border-b border-[#FAF7F2]/12">
+            <div className="lg:col-span-6 lg:col-start-7 divide-y divide-[var(--brand-border)] border-t border-b border-[var(--brand-border)]">
               {config.fabricHighlights.map((fabric, idx) => (
                 <div
                   key={fabric.id}
                   className="grid gap-2 py-5 sm:grid-cols-12 sm:items-baseline sm:gap-4"
                 >
-                  <div className="font-mono-tabular text-[11px] text-[#C8A96A] sm:col-span-1">
+                  <div className="font-mono-tabular text-[11px] text-[var(--brand-accent)] sm:col-span-1">
                     0{idx + 1}
                   </div>
-                  <div className="font-display text-2xl font-medium text-[#FAF7F2] sm:col-span-5">
+                  <div className="font-display text-2xl font-medium text-[var(--brand-heading)] sm:col-span-5">
                     {fabric.name}
                   </div>
-                  <div className="text-xs leading-relaxed text-[#FAF7F2]/70 sm:col-span-6">
+                  <div className="text-xs leading-relaxed text-[var(--brand-muted)] sm:col-span-6">
                     {fabric.description}
                   </div>
                 </div>
@@ -111,22 +106,21 @@ export function Home() {
       </section>
 
       {/* 3. Introduction progressive et asymétrique des 3 Univers : HOMME, FEMME, ENFANT */}
-      <section className="border-b border-black/8 bg-white py-20 lg:py-32">
+      <section className="border-b border-[var(--brand-border)] bg-[var(--brand-surface-glass)] py-20 lg:py-32">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 space-y-24 lg:space-y-32">
-          {/* En-tête éditorial libre */}
-          <div className="grid gap-6 border-b border-black/10 pb-8 lg:grid-cols-12 lg:items-end">
+          <div className="grid gap-6 border-b border-[var(--brand-border)] pb-8 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7 space-y-3">
               <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[var(--brand-accent)]">
                 Trois Univers · Collections Signature
               </p>
-              <h2 className="font-display headline-balance text-4xl font-medium leading-[1.02] text-[var(--brand-primary)] sm:text-5xl lg:text-6xl">
+              <h2 className="font-display headline-balance text-4xl font-medium leading-[1.02] text-[var(--brand-heading)] sm:text-5xl lg:text-6xl">
                 Homme, Femme &amp; Enfant
               </h2>
             </div>
             <div className="lg:col-span-5 lg:text-right">
               <Link
                 to="/collections"
-                className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--brand-primary)] transition-colors hover:text-[var(--brand-accent)]"
+                className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--brand-heading)] transition-colors hover:text-[var(--brand-accent)]"
               >
                 <span>Toutes les collections</span>
                 <ArrowRight className="h-4 w-4" />
@@ -134,7 +128,7 @@ export function Home() {
             </div>
           </div>
 
-          {/* 01 — HOMME : Composition asymétrique texte gauche / photographie libre droite */}
+          {/* 01 — HOMME */}
           {hommeCol && (
             <article className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
               <div className="order-2 space-y-6 lg:order-1 lg:col-span-5">
@@ -143,13 +137,13 @@ export function Home() {
                   <span className="h-px w-8 bg-[var(--brand-accent)]" />
                   <span>{hommeCol.subtitle}</span>
                 </div>
-                <h3 className="font-display text-4xl font-medium text-[var(--brand-primary)] sm:text-5xl">
+                <h3 className="font-display text-4xl font-medium text-[var(--brand-heading)] sm:text-5xl">
                   HOMME
                 </h3>
                 <p className="text-sm leading-relaxed text-[var(--brand-muted)] sm:text-base">
                   {hommeCol.description}
                 </p>
-                <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-black/8 pt-4 text-xs text-[var(--brand-ink)]">
+                <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-[var(--brand-border)] pt-4 text-xs text-[var(--brand-ink)]">
                   {hommeCol.highlights.slice(0, 4).map((item) => (
                     <span key={item}>— {item}</span>
                   ))}
@@ -157,7 +151,7 @@ export function Home() {
                 <div className="pt-2">
                   <Link
                     to="/collections/homme"
-                    className="inline-flex items-center gap-2.5 border-b border-[var(--brand-primary)] pb-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--brand-primary)] transition-colors hover:border-[var(--brand-accent)] hover:text-[var(--brand-accent)]"
+                    className="inline-flex items-center gap-2.5 border-b border-[var(--brand-accent)] pb-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--brand-heading)] transition-colors hover:text-[var(--brand-accent)]"
                   >
                     <span>Explorer la collection Homme</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -179,7 +173,7 @@ export function Home() {
             </article>
           )}
 
-          {/* 02 — FEMME : Composition inversée et décalée */}
+          {/* 02 — FEMME */}
           {femmeCol && (
             <article className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
               <div className="lg:col-span-5 lg:col-start-1">
@@ -200,13 +194,13 @@ export function Home() {
                   <span className="h-px w-8 bg-[var(--brand-accent)]" />
                   <span>{femmeCol.subtitle}</span>
                 </div>
-                <h3 className="font-display text-4xl font-medium text-[var(--brand-primary)] sm:text-5xl">
+                <h3 className="font-display text-4xl font-medium text-[var(--brand-heading)] sm:text-5xl">
                   FEMME
                 </h3>
                 <p className="text-sm leading-relaxed text-[var(--brand-muted)] sm:text-base">
                   {femmeCol.description}
                 </p>
-                <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-black/8 pt-4 text-xs text-[var(--brand-ink)]">
+                <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-[var(--brand-border)] pt-4 text-xs text-[var(--brand-ink)]">
                   {femmeCol.highlights.slice(0, 4).map((item) => (
                     <span key={item}>— {item}</span>
                   ))}
@@ -214,7 +208,7 @@ export function Home() {
                 <div className="pt-2">
                   <Link
                     to="/collections/femme"
-                    className="inline-flex items-center gap-2.5 border-b border-[var(--brand-primary)] pb-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--brand-primary)] transition-colors hover:border-[var(--brand-accent)] hover:text-[var(--brand-accent)]"
+                    className="inline-flex items-center gap-2.5 border-b border-[var(--brand-accent)] pb-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--brand-heading)] transition-colors hover:text-[var(--brand-accent)]"
                   >
                     <span>Explorer la collection Femme</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -224,7 +218,7 @@ export function Home() {
             </article>
           )}
 
-          {/* 03 — ENFANT : Composition libre avec respiration asymétrique */}
+          {/* 03 — ENFANT */}
           {enfantCol && (
             <article className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
               <div className="order-2 space-y-6 lg:order-1 lg:col-span-5 lg:col-start-2">
@@ -233,13 +227,13 @@ export function Home() {
                   <span className="h-px w-8 bg-[var(--brand-accent)]" />
                   <span>{enfantCol.subtitle}</span>
                 </div>
-                <h3 className="font-display text-4xl font-medium text-[var(--brand-primary)] sm:text-5xl">
+                <h3 className="font-display text-4xl font-medium text-[var(--brand-heading)] sm:text-5xl">
                   ENFANT
                 </h3>
                 <p className="text-sm leading-relaxed text-[var(--brand-muted)] sm:text-base">
                   {enfantCol.description}
                 </p>
-                <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-black/8 pt-4 text-xs text-[var(--brand-ink)]">
+                <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-[var(--brand-border)] pt-4 text-xs text-[var(--brand-ink)]">
                   {enfantCol.highlights.slice(0, 4).map((item) => (
                     <span key={item}>— {item}</span>
                   ))}
@@ -247,7 +241,7 @@ export function Home() {
                 <div className="pt-2">
                   <Link
                     to="/collections/enfant"
-                    className="inline-flex items-center gap-2.5 border-b border-[var(--brand-primary)] pb-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--brand-primary)] transition-colors hover:border-[var(--brand-accent)] hover:text-[var(--brand-accent)]"
+                    className="inline-flex items-center gap-2.5 border-b border-[var(--brand-accent)] pb-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--brand-heading)] transition-colors hover:text-[var(--brand-accent)]"
                   >
                     <span>Explorer la collection Enfant</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -271,21 +265,21 @@ export function Home() {
         </div>
       </section>
 
-      {/* 4. Pièces Signature de la Boutique (grille éditoriale décalée) */}
-      <section className="border-b border-black/8 bg-[var(--brand-surface)] py-20 lg:py-28">
+      {/* 4. Pièces Signature de la Boutique */}
+      <section className="border-b border-[var(--brand-border)] bg-[var(--brand-surface-alt-glass)] py-20 lg:py-28">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
-          <div className="mb-14 flex flex-col justify-between gap-6 border-b border-black/10 pb-8 sm:flex-row sm:items-end">
+          <div className="mb-14 flex flex-col justify-between gap-6 border-b border-[var(--brand-border)] pb-8 sm:flex-row sm:items-end">
             <div className="space-y-2">
               <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[var(--brand-accent)]">
                 Sélection Boutique &amp; Sur Mesure
               </p>
-              <h2 className="font-display text-4xl font-medium text-[var(--brand-primary)] sm:text-5xl">
+              <h2 className="font-display text-4xl font-medium text-[var(--brand-heading)] sm:text-5xl">
                 Créations signature
               </h2>
             </div>
             <Link
               to="/boutique"
-              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--brand-primary)] transition-colors hover:text-[var(--brand-accent)] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--brand-heading)] transition-colors hover:text-[var(--brand-accent)] whitespace-nowrap shrink-0"
             >
               <span>Voir toute la boutique</span>
               <ArrowRight className="h-4 w-4" />
@@ -302,22 +296,22 @@ export function Home() {
         </div>
       </section>
 
-      {/* 5. Lookbook & Détail d'Atelier — Galerie libre avec agrandissement */}
-      <section className="border-b border-black/8 bg-white py-20 lg:py-28">
+      {/* 5. Lookbook & Détail d'Atelier */}
+      <section className="border-b border-[var(--brand-border)] bg-[var(--brand-surface-glass)] py-20 lg:py-28">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 space-y-14">
           <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
             <div className="space-y-3 lg:col-span-7">
               <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[var(--brand-accent)]">
                 Lookbook &amp; Savoir-Faire
               </p>
-              <h2 className="font-display text-4xl font-medium text-[var(--brand-primary)] sm:text-5xl">
+              <h2 className="font-display text-4xl font-medium text-[var(--brand-heading)] sm:text-5xl">
                 Broderie, tissage &amp; silhouettes
               </h2>
             </div>
             <div className="lg:col-span-5 lg:flex lg:justify-end">
               <Link
                 to="/portfolio"
-                className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--brand-primary)] transition-colors hover:text-[var(--brand-accent)]"
+                className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--brand-heading)] transition-colors hover:text-[var(--brand-accent)]"
               >
                 <span>Ouvrir la galerie complète</span>
                 <ArrowRight className="h-4 w-4" />
@@ -326,7 +320,6 @@ export function Home() {
           </div>
 
           <div className="grid items-start gap-8 lg:grid-cols-12">
-            {/* Cliché tactile broderie & étoffes en ouverture asymétrique */}
             <div className="lg:col-span-5 space-y-4">
               <div className="overflow-hidden">
                 <MediaFrame
@@ -336,12 +329,11 @@ export function Home() {
                   objectPosition="center"
                 />
               </div>
-              <p className="border-t border-black/10 pt-3 text-xs leading-relaxed text-[var(--brand-muted)]">
+              <p className="border-t border-[var(--brand-border)] pt-3 text-xs leading-relaxed text-[var(--brand-muted)]">
                 Détail d’atelier : broderies fil champagne sur bazin riche, kente tissé main et plis architecturaux en wax.
               </p>
             </div>
 
-            {/* Grille libre de lookbooks cliquables pour agrandissement */}
             <div className="grid gap-6 sm:grid-cols-2 lg:col-span-6 lg:col-start-7">
               {curatedGallery.map((project, idx) => (
                 <button
@@ -361,11 +353,11 @@ export function Home() {
                       imgClassName="transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                     />
                   </div>
-                  <div className="space-y-1 border-t border-black/8 pt-2.5">
+                  <div className="space-y-1 border-t border-[var(--brand-border)] pt-2.5">
                     <div className="text-[11px] uppercase tracking-[0.16em] text-[var(--brand-accent)]">
                       {project.categoryName} · {project.mediaType}
                     </div>
-                    <div className="font-display text-xl font-medium text-[var(--brand-primary)] transition-colors group-hover:text-[var(--brand-accent)]">
+                    <div className="font-display text-xl font-medium text-[var(--brand-heading)] transition-colors group-hover:text-[var(--brand-accent)]">
                       {project.title}
                     </div>
                   </div>
@@ -376,38 +368,38 @@ export function Home() {
         </div>
       </section>
 
-      {/* 6. Services de l'Atelier (index éditorial aéré à filets fins) */}
-      <section className="border-b border-black/8 bg-[var(--brand-surface)] py-20 lg:py-24">
+      {/* 6. Services de l'Atelier */}
+      <section className="border-b border-[var(--brand-border)] bg-[var(--brand-surface-alt-glass)] py-20 lg:py-24">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <div className="mb-12 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="space-y-2">
               <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[var(--brand-muted)]">
                 Prestations Sur Mesure
               </p>
-              <h2 className="font-display text-4xl font-medium text-[var(--brand-primary)]">
+              <h2 className="font-display text-4xl font-medium text-[var(--brand-heading)]">
                 Savoir-faire de l’atelier
               </h2>
             </div>
             <Link
               to="/services"
-              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--brand-primary)] transition-colors hover:text-[var(--brand-accent)] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--brand-heading)] transition-colors hover:text-[var(--brand-accent)] whitespace-nowrap shrink-0"
             >
               <span>Les {services.length} prestations</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
-          <div className="divide-y divide-black/10 border-t border-b border-black/10">
+          <div className="divide-y divide-[var(--brand-border)] border-t border-b border-[var(--brand-border)]">
             {featuredServices.map((service) => (
               <div
                 key={service.id}
-                className="grid gap-4 py-7 transition-colors hover:bg-white/60 px-2 sm:px-4 lg:grid-cols-12 lg:items-center"
+                className="grid gap-4 py-7 transition-colors hover:bg-white/[0.03] px-2 sm:px-4 lg:grid-cols-12 lg:items-center"
               >
                 <div className="font-mono-tabular text-xs text-[var(--brand-accent)] lg:col-span-1">
                   {service.number}
                 </div>
                 <div className="lg:col-span-4">
-                  <h3 className="font-display text-2xl font-medium text-[var(--brand-primary)]">
+                  <h3 className="font-display text-2xl font-medium text-[var(--brand-heading)]">
                     {service.title}
                   </h3>
                   <div className="mt-0.5 text-xs text-[var(--brand-muted)]">{service.category}</div>
@@ -418,7 +410,7 @@ export function Home() {
                 <div className="lg:col-span-2 lg:text-right">
                   <Link
                     to={`/rendez-vous?service=${encodeURIComponent(service.title)}`}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-primary)] hover:text-[var(--brand-accent)] whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-heading)] hover:text-[var(--brand-accent)] whitespace-nowrap"
                   >
                     <span>Réserver</span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
@@ -432,13 +424,13 @@ export function Home() {
 
       {/* Avis clients — affiché uniquement lorsque de véritables avis ont été publiés */}
       {testimonials.length > 0 && (
-        <section className="border-b border-black/8 bg-white py-16">
+        <section className="border-b border-[var(--brand-border)] bg-[var(--brand-surface-glass)] py-16">
           <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
             <div className="mb-8 space-y-2">
               <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--brand-muted)]">
                 Témoignages vérifiés
               </p>
-              <h2 className="font-display text-3xl font-semibold text-[var(--brand-primary)]">
+              <h2 className="font-display text-3xl font-semibold text-[var(--brand-heading)]">
                 Parole de nos clients
               </h2>
             </div>
@@ -446,13 +438,13 @@ export function Home() {
               {testimonials.map((t) => (
                 <figure
                   key={t.id}
-                  className="flex flex-col justify-between border border-black/10 bg-[var(--brand-surface)] p-6 space-y-4"
+                  className="flex flex-col justify-between border border-[var(--brand-border)] bg-[var(--brand-card)] p-6 space-y-4"
                 >
                   <blockquote className="text-sm leading-relaxed text-[var(--brand-ink)]">
                     « {t.quote} »
                   </blockquote>
-                  <figcaption className="border-t border-black/8 pt-4 text-xs">
-                    <div className="font-semibold text-[var(--brand-primary)]">{t.authorName}</div>
+                  <figcaption className="border-t border-[var(--brand-border)] pt-4 text-xs">
+                    <div className="font-semibold text-[var(--brand-heading)]">{t.authorName}</div>
                     <div className="text-[var(--brand-muted)]">
                       {t.authorRole}
                       {t.occasion ? ` · ${t.occasion}` : ''}
@@ -466,16 +458,13 @@ export function Home() {
       )}
 
       {/* 7. Finale : Rendez-vous privé & Commande sur mesure */}
-      <section className="relative overflow-hidden bg-[var(--brand-surface-alt)] py-20 lg:py-24">
-        <div className="pointer-events-none absolute inset-0 z-0 opacity-80">
-          <AnimatedWavesCanvas variant="light" intensity={0.9} />
-        </div>
+      <section className="relative overflow-hidden bg-transparent py-20 lg:py-24">
         <div className="relative z-10 mx-auto grid max-w-[1320px] items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="space-y-4 lg:col-span-7">
             <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[var(--brand-accent)]">
               Rendez-vous Privé &amp; Commandes Sur Mesure
             </p>
-            <h2 className="font-display headline-balance text-3xl font-medium leading-tight text-[var(--brand-primary)] sm:text-4xl lg:text-5xl">
+            <h2 className="font-display headline-balance text-3xl font-medium leading-tight text-[var(--brand-heading)] sm:text-4xl lg:text-5xl">
               Prenez rendez-vous avec l’atelier pour imaginer votre prochaine création.
             </h2>
             <p className="max-w-xl text-sm leading-relaxed text-[var(--brand-muted)] sm:text-base">
@@ -486,14 +475,14 @@ export function Home() {
           <div className="flex flex-wrap items-center gap-3.5 lg:col-span-5 lg:justify-end">
             <Link
               to="/rendez-vous"
-              className="inline-flex h-12 items-center gap-2.5 bg-[var(--brand-primary)] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF7F2] transition-colors hover:bg-[var(--brand-secondary)] whitespace-nowrap"
+              className="inline-flex h-12 items-center gap-2.5 bg-[var(--brand-btn-bg)] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-btn-text)] transition-colors hover:bg-[var(--brand-btn-hover)] whitespace-nowrap"
             >
-              <Calendar className="h-4 w-4 text-[#C8A96A]" />
+              <Calendar className="h-4 w-4" />
               <span>Prendre rendez-vous</span>
             </Link>
             <Link
               to="/sur-mesure"
-              className="inline-flex h-12 items-center border border-[var(--brand-primary)]/35 bg-white/70 px-6 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-primary)] transition-colors hover:border-[var(--brand-primary)] whitespace-nowrap"
+              className="inline-flex h-12 items-center border border-[var(--brand-border-strong)] bg-[var(--brand-surface-glass)] px-6 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-heading)] transition-colors hover:border-[var(--brand-accent)] hover:text-[var(--brand-accent)] whitespace-nowrap"
             >
               Sur mesure
             </Link>
@@ -510,8 +499,8 @@ export function Home() {
           aria-label={activeProject.title}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
         >
-          <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto bg-[var(--brand-surface)] shadow-2xl">
-            <div className="flex items-center justify-between border-b border-black/10 px-6 py-4">
+          <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto border border-[var(--brand-border)] bg-[var(--brand-card-solid)] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[var(--brand-border)] px-6 py-4">
               <div className="text-xs text-[var(--brand-muted)]">
                 {activeProject.categoryName} · {activeProject.mediaType}
               </div>
@@ -521,7 +510,7 @@ export function Home() {
                   onClick={showPrevProject}
                   disabled={activeIndex <= 0}
                   aria-label="Photographie précédente"
-                  className="inline-flex h-9 w-9 items-center justify-center border border-black/10 disabled:opacity-30 cursor-pointer"
+                  className="inline-flex h-9 w-9 items-center justify-center border border-[var(--brand-border)] text-[var(--brand-heading)] disabled:opacity-30 cursor-pointer"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -530,7 +519,7 @@ export function Home() {
                   onClick={showNextProject}
                   disabled={activeIndex >= projects.length - 1}
                   aria-label="Photographie suivante"
-                  className="inline-flex h-9 w-9 items-center justify-center border border-black/10 disabled:opacity-30 cursor-pointer"
+                  className="inline-flex h-9 w-9 items-center justify-center border border-[var(--brand-border)] text-[var(--brand-heading)] disabled:opacity-30 cursor-pointer"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -538,7 +527,7 @@ export function Home() {
                   type="button"
                   onClick={() => setActiveProject(null)}
                   aria-label="Fermer l’aperçu"
-                  className="inline-flex h-9 w-9 items-center justify-center border border-black/10 hover:border-black/30 cursor-pointer"
+                  className="inline-flex h-9 w-9 items-center justify-center border border-[var(--brand-border)] text-[var(--brand-heading)] hover:border-[var(--brand-border-strong)] cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -553,7 +542,7 @@ export function Home() {
               />
             </div>
             <div className="p-6 sm:p-8 space-y-3">
-              <h3 className="font-display text-3xl font-semibold text-[var(--brand-primary)]">
+              <h3 className="font-display text-3xl font-semibold text-[var(--brand-heading)]">
                 {activeProject.title}
               </h3>
               <p className="text-xs text-[var(--brand-muted)]">{activeProject.caption}</p>
@@ -561,7 +550,7 @@ export function Home() {
                 {activeProject.details}
               </p>
               {activeProject.fabricsUsed && (
-                <p className="border-t border-black/10 pt-3 text-xs font-medium text-[var(--brand-primary)]">
+                <p className="border-t border-[var(--brand-border)] pt-3 text-xs font-medium text-[var(--brand-accent)]">
                   Tissus &amp; ornements : {activeProject.fabricsUsed}
                 </p>
               )}

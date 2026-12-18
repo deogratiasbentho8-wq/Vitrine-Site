@@ -88,12 +88,12 @@ export function AdminProjects({ token, projects, onChanged }: AdminProjectsProps
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      showToast('Veuillez sélectionner un fichier image valide.', 'error');
+    if (!['image/webp', 'image/jpeg', 'image/png'].includes(file.type)) {
+      showToast('Format accepté : WebP, JPEG ou PNG uniquement.', 'error');
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
-      showToast('La photographie ne doit pas dépasser 2 Mo.', 'error');
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('La photographie ne doit pas dépasser 5 Mo.', 'error');
       return;
     }
     const reader = new FileReader();

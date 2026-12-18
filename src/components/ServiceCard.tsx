@@ -23,7 +23,7 @@ export function ServiceCard({ service, showImage = false }: ServiceCardProps) {
   });
 
   return (
-    <article className="flex flex-col justify-between border border-black/10 bg-white transition-colors duration-150 hover:border-black/25">
+    <article className="flex flex-col justify-between border border-[var(--brand-border)] bg-[var(--brand-card)] transition-colors duration-150 hover:border-[var(--brand-border-strong)]">
       <div>
         {showImage && service.imageUrl && (
           <MediaFrame
@@ -39,7 +39,7 @@ export function ServiceCard({ service, showImage = false }: ServiceCardProps) {
             {service.duration && <span className="font-mono-tabular">{service.duration}</span>}
           </div>
 
-          <h3 className="font-display text-2xl font-semibold leading-tight text-[var(--brand-primary)]">
+          <h3 className="font-display text-2xl font-semibold leading-tight text-[var(--brand-heading)]">
             {service.number}. {service.title}
           </h3>
 
@@ -48,7 +48,7 @@ export function ServiceCard({ service, showImage = false }: ServiceCardProps) {
           </p>
 
           {service.deliverables.length > 0 && (
-            <ul className="space-y-2 border-t border-black/8 pt-4 text-sm text-[var(--brand-ink)]">
+            <ul className="space-y-2 border-t border-[var(--brand-border)] pt-4 text-sm text-[var(--brand-ink)]">
               {service.deliverables.map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-accent)]" />
@@ -60,10 +60,10 @@ export function ServiceCard({ service, showImage = false }: ServiceCardProps) {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/8 bg-[var(--brand-surface)] px-6 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--brand-border)] bg-[var(--brand-surface-glass)] px-6 py-4">
         <Link
           to={`/rendez-vous?service=${encodeURIComponent(service.title)}`}
-          className="text-xs font-semibold text-[var(--brand-primary)] hover:text-[var(--brand-accent)] whitespace-nowrap"
+          className="text-xs font-semibold text-[var(--brand-heading)] hover:text-[var(--brand-accent)] whitespace-nowrap"
         >
           Prendre rendez-vous
         </Link>
@@ -71,7 +71,7 @@ export function ServiceCard({ service, showImage = false }: ServiceCardProps) {
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-9 items-center gap-1.5 bg-[var(--brand-primary)] px-4 text-xs font-medium text-[#FAF7F2] transition-colors hover:bg-[var(--brand-secondary)] whitespace-nowrap shrink-0"
+          className="inline-flex h-9 items-center gap-1.5 bg-[var(--brand-btn-bg)] px-4 text-xs font-semibold text-[var(--brand-btn-text)] transition-colors hover:bg-[var(--brand-btn-hover)] whitespace-nowrap shrink-0"
         >
           <span>Demander des renseignements</span>
           <ArrowUpRight className="h-3.5 w-3.5" />

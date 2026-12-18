@@ -296,9 +296,11 @@ export function AdminOrders({
                       )}
                     </td>
                     <td className="px-4 py-3 text-right font-semibold tabular-nums text-slate-900">
-                      {order.totalAmount > 0
-                        ? `${order.totalAmount.toLocaleString('fr-FR')} ${order.currency}`
-                        : 'Sur devis'}
+                      {order.totalLabel === 'sur devis'
+                        ? 'Sur devis'
+                        : order.totalAmount > 0
+                          ? `${order.totalAmount.toLocaleString('fr-FR')} ${order.currency}`
+                          : 'Sur devis'}
                     </td>
                     <td className="px-4 py-3">
                       <select

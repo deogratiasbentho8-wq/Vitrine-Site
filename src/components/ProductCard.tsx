@@ -20,12 +20,15 @@ export function ProductCard({ product }: ProductCardProps) {
   const hasPrice = product.price !== null && product.price >= 0;
   const effectivePrice = product.promoPrice ?? product.price;
   const hasPromo = Boolean(
-    hasPrice && product.promoPrice !== null && product.promoPrice !== undefined && product.promoPrice < (product.price ?? 0)
+    hasPrice &&
+      product.promoPrice !== null &&
+      product.promoPrice !== undefined &&
+      product.promoPrice < (product.price ?? 0)
   );
   const canAddToCart = product.availability === 'disponible' && hasPrice;
 
   return (
-    <article className="group flex flex-col border border-black/10 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-black/25">
+    <article className="group flex flex-col border border-[var(--brand-border)] bg-[var(--brand-card)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--brand-border-strong)]">
       <Link to={`/boutique/${product.slug}`} className="block overflow-hidden">
         <MediaFrame
           src={product.imageUrl}
@@ -47,8 +50,8 @@ export function ProductCard({ product }: ProductCardProps) {
             <span
               className={
                 product.availability === 'disponible'
-                  ? 'font-medium text-emerald-800'
-                  : 'font-medium text-[var(--brand-ink)]'
+                  ? 'font-medium text-emerald-400'
+                  : 'font-medium text-[var(--brand-accent)]'
               }
             >
               {AVAILABILITY_LABELS[product.availability]}
@@ -56,7 +59,7 @@ export function ProductCard({ product }: ProductCardProps) {
           </div>
 
           <Link to={`/boutique/${product.slug}`} className="block">
-            <h3 className="font-display text-2xl font-semibold leading-snug text-[var(--brand-primary)] transition-colors group-hover:text-[var(--brand-accent)]">
+            <h3 className="font-display text-2xl font-semibold leading-snug text-[var(--brand-heading)] transition-colors group-hover:text-[var(--brand-accent)]">
               {product.name}
             </h3>
           </Link>
@@ -72,11 +75,11 @@ export function ProductCard({ product }: ProductCardProps) {
           )}
         </div>
 
-        <div className="mt-5 flex items-center justify-between gap-3 border-t border-black/8 pt-4">
+        <div className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--brand-border)] pt-4">
           <div className="tabular-nums">
             {hasPrice && effectivePrice !== null ? (
               <div className="flex items-baseline gap-2">
-                <span className="text-base font-semibold text-[var(--brand-primary)]">
+                <span className="text-base font-semibold text-[var(--brand-heading)]">
                   {effectivePrice.toLocaleString('fr-FR')} {product.currency}
                 </span>
                 {hasPromo && product.price !== null && (
@@ -86,7 +89,7 @@ export function ProductCard({ product }: ProductCardProps) {
                 )}
               </div>
             ) : (
-              <span className="text-xs font-medium uppercase tracking-wider text-[var(--brand-muted)]">
+              <span className="text-xs font-medium uppercase tracking-wider text-[var(--brand-accent)]">
                 Tarif sur devis
               </span>
             )}
@@ -97,7 +100,7 @@ export function ProductCard({ product }: ProductCardProps) {
               <button
                 type="button"
                 onClick={() => addToCart(product, 1)}
-                className="inline-flex h-9 items-center gap-1.5 border border-[var(--brand-primary)] px-3 text-xs font-medium text-[var(--brand-primary)] transition-colors hover:bg-[var(--brand-primary)] hover:text-[#FAF7F2] whitespace-nowrap cursor-pointer"
+                className="inline-flex h-9 items-center gap-1.5 bg-[var(--brand-btn-bg)] px-3 text-xs font-semibold text-[var(--brand-btn-text)] transition-colors hover:bg-[var(--brand-btn-hover)] whitespace-nowrap cursor-pointer"
               >
                 <ShoppingBag className="h-3.5 w-3.5" />
                 <span>Ajouter</span>
@@ -105,7 +108,7 @@ export function ProductCard({ product }: ProductCardProps) {
             ) : (
               <Link
                 to={`/sur-mesure?modele=${encodeURIComponent(product.name)}&categorie=${encodeURIComponent(product.categoryName)}`}
-                className="inline-flex h-9 items-center border border-black/15 px-3 text-xs font-medium text-[var(--brand-primary)] transition-colors hover:border-[var(--brand-primary)] whitespace-nowrap"
+                className="inline-flex h-9 items-center border border-[var(--brand-border-strong)] px-3 text-xs font-medium text-[var(--brand-heading)] transition-colors hover:border-[var(--brand-accent)] hover:text-[var(--brand-accent)] whitespace-nowrap"
               >
                 Sur mesure
               </Link>
@@ -113,7 +116,7 @@ export function ProductCard({ product }: ProductCardProps) {
             <Link
               to={`/boutique/${product.slug}`}
               aria-label={`Découvrir ${product.name}`}
-              className="inline-flex h-9 w-9 items-center justify-center border border-black/10 text-[var(--brand-primary)] transition-colors hover:border-[var(--brand-primary)]"
+              className="inline-flex h-9 w-9 items-center justify-center border border-[var(--brand-border)] text-[var(--brand-heading)] transition-colors hover:border-[var(--brand-accent)] hover:text-[var(--brand-accent)]"
             >
               <ArrowRight className="h-4 w-4" />
             </Link>

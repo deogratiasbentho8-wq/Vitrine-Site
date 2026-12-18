@@ -46,9 +46,9 @@ export function ProductDetails() {
 
   if (!product) {
     return (
-      <section className="bg-[var(--brand-surface)] py-24">
+      <section className="bg-[var(--brand-surface-glass)] py-24">
         <div className="mx-auto max-w-xl px-4 text-center space-y-4">
-          <h1 className="font-display text-4xl font-semibold text-[var(--brand-primary)]">
+          <h1 className="font-display text-4xl font-semibold text-[var(--brand-heading)]">
             Création introuvable
           </h1>
           <p className="text-sm text-[var(--brand-muted)]">
@@ -56,7 +56,7 @@ export function ProductDetails() {
           </p>
           <Link
             to="/boutique"
-            className="inline-flex h-11 items-center bg-[var(--brand-primary)] px-6 text-sm font-medium text-[#FAF7F2]"
+            className="inline-flex h-11 items-center bg-[var(--brand-btn-bg)] px-6 text-sm font-semibold text-[var(--brand-btn-text)]"
           >
             Retour à la boutique
           </Link>
@@ -150,18 +150,18 @@ export function ProductDetails() {
         }}
       />
 
-      <section className="border-b border-black/8 bg-[var(--brand-surface)] py-10 lg:py-16">
+      <section className="border-b border-[var(--brand-border)] bg-[var(--brand-surface-glass)] py-10 lg:py-16">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <Link
             to="/boutique"
-            className="mb-8 inline-flex items-center gap-2 text-xs font-medium text-[var(--brand-muted)] hover:text-[var(--brand-primary)]"
+            className="mb-8 inline-flex items-center gap-2 text-xs font-medium text-[var(--brand-muted)] hover:text-[var(--brand-accent)]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Retour à la boutique</span>
           </Link>
 
           <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
-            <div className="border border-black/10 bg-white p-2 lg:col-span-7">
+            <div className="border border-[var(--brand-border)] bg-[var(--brand-card)] p-2 lg:col-span-7">
               <MediaFrame
                 src={product.imageUrl}
                 alt={product.name}
@@ -172,7 +172,7 @@ export function ProductDetails() {
               />
             </div>
 
-            <div className="space-y-6 border border-black/10 bg-white p-6 sm:p-8 lg:sticky lg:top-24 lg:col-span-5">
+            <div className="space-y-6 border border-[var(--brand-border)] bg-[var(--brand-card)] p-6 sm:p-8 lg:sticky lg:top-24 lg:col-span-5">
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--brand-muted)]">
                   <span>{product.categoryName}</span>
@@ -182,22 +182,22 @@ export function ProductDetails() {
                   <span
                     className={
                       product.availability === 'disponible'
-                        ? 'font-medium text-emerald-800'
-                        : 'font-medium text-[var(--brand-ink)]'
+                        ? 'font-medium text-emerald-400'
+                        : 'font-medium text-[var(--brand-accent)]'
                     }
                   >
                     {AVAILABILITY_TEXT[product.availability]}
                   </span>
                 </div>
 
-                <h1 className="font-display text-3xl font-semibold leading-tight text-[var(--brand-primary)] sm:text-4xl">
+                <h1 className="font-display text-3xl font-semibold leading-tight text-[var(--brand-heading)] sm:text-4xl">
                   {product.name}
                 </h1>
 
                 <div className="pt-1 tabular-nums">
                   {hasPrice && effectivePrice !== null ? (
                     <div className="flex items-baseline gap-3">
-                      <span className="text-2xl font-semibold text-[var(--brand-primary)]">
+                      <span className="text-2xl font-semibold text-[var(--brand-heading)]">
                         {effectivePrice.toLocaleString('fr-FR')} {product.currency}
                       </span>
                       {hasPromo && product.price !== null && (
@@ -207,7 +207,7 @@ export function ProductDetails() {
                       )}
                     </div>
                   ) : (
-                    <p className="text-sm font-medium text-[var(--brand-muted)]">
+                    <p className="text-sm font-medium text-[var(--brand-accent)]">
                       Tarif communiqué sur devis selon vos mesures et le choix des étoffes
                     </p>
                   )}
@@ -218,9 +218,8 @@ export function ProductDetails() {
                 {product.description}
               </p>
 
-              {/* Tissus */}
               {product.fabrics.length > 0 && (
-                <div className="border-t border-black/8 pt-4 text-xs">
+                <div className="border-t border-[var(--brand-border)] pt-4 text-xs">
                   <span className="font-medium text-[var(--brand-muted)]">Tissus &amp; matières : </span>
                   <span className="font-medium text-[var(--brand-ink)]">
                     {product.fabrics.join(' · ')}
@@ -228,7 +227,6 @@ export function ProductDetails() {
                 </div>
               )}
 
-              {/* Sélection des tailles */}
               {product.sizes.length > 0 && (
                 <div className="space-y-2">
                   <div className="text-xs font-medium text-[var(--brand-ink)]">
@@ -242,8 +240,8 @@ export function ProductDetails() {
                         onClick={() => setSelectedSize(size)}
                         className={`h-9 border px-3 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                           selectedSize === size
-                            ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[#FAF7F2]'
-                            : 'border-black/15 bg-white text-[var(--brand-ink)] hover:border-black/40'
+                            ? 'border-[var(--brand-accent)] bg-[var(--brand-btn-bg)] text-[var(--brand-btn-text)] font-semibold'
+                            : 'border-[var(--brand-border)] bg-[var(--brand-input-bg)] text-[var(--brand-ink)] hover:border-[var(--brand-border-strong)]'
                         }`}
                       >
                         {size}
@@ -253,7 +251,6 @@ export function ProductDetails() {
                 </div>
               )}
 
-              {/* Sélection des couleurs */}
               {product.colors.length > 0 && (
                 <div className="space-y-2">
                   <div className="text-xs font-medium text-[var(--brand-ink)]">Coloris</div>
@@ -265,8 +262,8 @@ export function ProductDetails() {
                         onClick={() => setSelectedColor(color)}
                         className={`h-9 border px-3 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                           selectedColor === color
-                            ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[#FAF7F2]'
-                            : 'border-black/15 bg-white text-[var(--brand-ink)] hover:border-black/40'
+                            ? 'border-[var(--brand-accent)] bg-[var(--brand-btn-bg)] text-[var(--brand-btn-text)] font-semibold'
+                            : 'border-[var(--brand-border)] bg-[var(--brand-input-bg)] text-[var(--brand-ink)] hover:border-[var(--brand-border-strong)]'
                         }`}
                       >
                         {color}
@@ -276,16 +273,15 @@ export function ProductDetails() {
                 </div>
               )}
 
-              {/* Quantité & Coordonnées optionnelles */}
-              <div className="space-y-4 border-t border-black/8 pt-4">
+              <div className="space-y-4 border-t border-[var(--brand-border)] pt-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-[var(--brand-ink)]">Quantité</span>
-                  <div className="inline-flex items-center border border-black/15 bg-[var(--brand-surface)]">
+                  <div className="inline-flex items-center border border-[var(--brand-border)] bg-[var(--brand-input-bg)]">
                     <button
                       type="button"
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                       aria-label="Diminuer la quantité"
-                      className="flex h-9 w-9 items-center justify-center hover:bg-black/5 cursor-pointer"
+                      className="flex h-9 w-9 items-center justify-center hover:bg-white/5 cursor-pointer"
                     >
                       <Minus className="h-3.5 w-3.5" />
                     </button>
@@ -296,7 +292,7 @@ export function ProductDetails() {
                       type="button"
                       onClick={() => setQuantity((q) => Math.min(99, q + 1))}
                       aria-label="Augmenter la quantité"
-                      className="flex h-9 w-9 items-center justify-center hover:bg-black/5 cursor-pointer"
+                      className="flex h-9 w-9 items-center justify-center hover:bg-white/5 cursor-pointer"
                     >
                       <Plus className="h-3.5 w-3.5" />
                     </button>
@@ -312,7 +308,7 @@ export function ProductDetails() {
                       type="text"
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
-                      className="h-9 w-full border border-black/15 bg-[var(--brand-surface)] px-3 text-xs outline-none focus:border-[var(--brand-primary)]"
+                      className="h-9 w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] px-3 text-xs text-[var(--brand-ink)] outline-none focus:border-[var(--brand-accent)]"
                     />
                   </div>
                   <div>
@@ -323,13 +319,13 @@ export function ProductDetails() {
                       type="tel"
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
-                      className="h-9 w-full border border-black/15 bg-[var(--brand-surface)] px-3 text-xs outline-none focus:border-[var(--brand-primary)]"
+                      className="h-9 w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] px-3 text-xs text-[var(--brand-ink)] outline-none focus:border-[var(--brand-accent)]"
                     />
                   </div>
                 </div>
 
                 {orderSubmitted && (
-                  <div className="flex items-center gap-2 border border-emerald-700/25 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+                  <div className="flex items-center gap-2 border border-emerald-500/35 bg-emerald-950/40 px-3 py-2 text-xs text-emerald-300">
                     <CheckCircle2 className="h-4 w-4 shrink-0" />
                     <span>Demande {orderSubmitted} enregistrée dans le suivi.</span>
                   </div>
@@ -345,7 +341,7 @@ export function ProductDetails() {
                           color: selectedColor,
                         })
                       }
-                      className="inline-flex h-11 w-full items-center justify-center gap-2 bg-[var(--brand-primary)] px-5 text-sm font-medium text-[#FAF7F2] transition-colors hover:bg-[var(--brand-secondary)] cursor-pointer"
+                      className="inline-flex h-11 w-full items-center justify-center gap-2 bg-[var(--brand-btn-bg)] px-5 text-sm font-semibold text-[var(--brand-btn-text)] transition-colors hover:bg-[var(--brand-btn-hover)] cursor-pointer"
                     >
                       <ShoppingBag className="h-4 w-4" />
                       <span>Ajouter au panier</span>
@@ -378,7 +374,7 @@ export function ProductDetails() {
                       to={`/sur-mesure?modele=${encodeURIComponent(
                         product.name
                       )}&categorie=${encodeURIComponent(product.categoryName)}`}
-                      className="inline-flex h-11 w-full items-center justify-center gap-2 border border-black/15 bg-white px-5 text-sm font-medium text-[var(--brand-primary)] transition-colors hover:border-[var(--brand-primary)]"
+                      className="inline-flex h-11 w-full items-center justify-center gap-2 border border-[var(--brand-border-strong)] bg-[var(--brand-surface-glass)] px-5 text-sm font-medium text-[var(--brand-heading)] transition-colors hover:border-[var(--brand-accent)] hover:text-[var(--brand-accent)]"
                     >
                       <Scissors className="h-4 w-4 text-[var(--brand-accent)]" />
                       <span>Demander une personnalisation sur mesure</span>
@@ -392,9 +388,9 @@ export function ProductDetails() {
       </section>
 
       {related.length > 0 && (
-        <section className="bg-white py-14">
+        <section className="bg-[var(--brand-surface-alt-glass)] py-14">
           <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
-            <h2 className="mb-8 font-display text-3xl font-semibold text-[var(--brand-primary)]">
+            <h2 className="mb-8 font-display text-3xl font-semibold text-[var(--brand-heading)]">
               Autres créations de la maison
             </h2>
             <div className="grid gap-7 md:grid-cols-3">

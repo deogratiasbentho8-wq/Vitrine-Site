@@ -18,13 +18,13 @@ export function Services() {
         canonicalPath="/services"
       />
 
-      <section className="border-b border-black/8 bg-[var(--brand-surface)] py-14 lg:py-16">
+      <section className="border-b border-[var(--brand-border)] bg-[var(--brand-surface-glass)] py-14 lg:py-16">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl space-y-4">
-            <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--brand-muted)]">
+            <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--brand-accent)]">
               Prestations de l’atelier · {config.companyName}
             </p>
-            <h1 className="font-display headline-balance text-4xl font-semibold text-[var(--brand-primary)] sm:text-5xl">
+            <h1 className="font-display headline-balance text-4xl font-semibold text-[var(--brand-heading)] sm:text-5xl">
               Confection sur mesure &amp; accompagnement stylistique
             </h1>
             <p className="text-base leading-relaxed text-[var(--brand-muted)]">
@@ -34,11 +34,11 @@ export function Services() {
         </div>
       </section>
 
-      <section className="bg-white py-16">
+      <section className="bg-[var(--brand-surface-alt-glass)] py-16">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           {services.length === 0 ? (
-            <div className="border border-black/10 bg-[var(--brand-surface)] p-12 text-center">
-              <p className="font-display text-2xl text-[var(--brand-primary)]">
+            <div className="border border-[var(--brand-border)] bg-[var(--brand-card)] p-12 text-center">
+              <p className="font-display text-2xl text-[var(--brand-heading)]">
                 Aucun service publié pour le moment
               </p>
             </div>
@@ -50,9 +50,9 @@ export function Services() {
             </div>
           )}
 
-          <div className="mt-14 flex flex-col items-start justify-between gap-6 border border-black/10 bg-[var(--brand-surface)] p-8 sm:flex-row sm:items-center">
+          <div className="mt-14 flex flex-col items-start justify-between gap-6 border border-[var(--brand-border)] bg-[var(--brand-card)] p-8 sm:flex-row sm:items-center">
             <div className="space-y-1.5">
-              <h2 className="font-display text-2xl font-semibold text-[var(--brand-primary)]">
+              <h2 className="font-display text-2xl font-semibold text-[var(--brand-heading)]">
                 Vous préparez un mariage, une cérémonie ou une commande familiale ?
               </h2>
               <p className="text-sm text-[var(--brand-muted)]">
@@ -62,13 +62,13 @@ export function Services() {
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <Link
                 to="/sur-mesure"
-                className="inline-flex h-11 items-center bg-[var(--brand-primary)] px-5 text-sm font-medium text-[#FAF7F2] hover:bg-[var(--brand-secondary)] whitespace-nowrap"
+                className="inline-flex h-11 items-center bg-[var(--brand-btn-bg)] px-5 text-sm font-semibold text-[var(--brand-btn-text)] hover:bg-[var(--brand-btn-hover)] whitespace-nowrap"
               >
                 Commander sur mesure
               </Link>
               <Link
                 to="/rendez-vous"
-                className="inline-flex h-11 items-center border border-black/15 bg-white px-5 text-sm font-medium text-[var(--brand-primary)] hover:border-black/40 whitespace-nowrap"
+                className="inline-flex h-11 items-center border border-[var(--brand-border-strong)] bg-[var(--brand-surface-glass)] px-5 text-sm font-medium text-[var(--brand-heading)] hover:border-[var(--brand-accent)] whitespace-nowrap"
               >
                 Prendre rendez-vous
               </Link>

@@ -14,6 +14,16 @@ create table if not exists public.admins (
 
 alter table public.admins enable row level security;
 
+-- Table privée réservée au serveur Express (service_role) :
+-- RLS activé sans aucune politique => inaccessible aux clients anon / authenticated.
+create table if not exists public.server_admin_credentials (
+  id text primary key,
+  value text not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.server_admin_credentials enable row level security;
+
 create or replace function public.is_admin()
 returns boolean
 language sql
@@ -135,9 +145,13 @@ create table if not exists public.orders (
   notes text check (notes is null or char_length(notes) <= 600),
   items jsonb not null check (jsonb_typeof(items) = 'array' and jsonb_array_length(items) between 1 and 50),
   total_amount numeric(12, 2) not null default 0 check (total_amount >= 0),
+  total_label text check (total_label is null or char_length(total_label) <= 40),
   currency text not null default 'FCFA' check (char_length(currency) between 1 and 10),
   source text not null default 'whatsapp' check (source in ('whatsapp', 'devis', 'boutique'))
 );
+
+alter table public.orders
+  add column if not exists total_label text;
 
 create table if not exists public.custom_orders (
   id uuid primary key default gen_random_uuid(),
@@ -192,16 +206,20 @@ declare
   v_new_items jsonb := '[]'::jsonb;
   v_product_id text;
   v_product_name text;
+  v_raw_price numeric(12, 2);
+  v_raw_promo numeric(12, 2);
   v_unit_price numeric(12, 2);
   v_qty integer;
   v_total numeric(12, 2) := 0;
+  v_has_quote boolean := false;
   v_found boolean;
 begin
   if new.items is null or jsonb_typeof(new.items) <> 'array' or jsonb_array_length(new.items) = 0 then
     raise exception 'La commande doit contenir au moins une création valide.';
   end if;
 
-  if tg_op = 'INSERT' and not public.is_admin() then
+  if coalesce(nullif(current_setting('request.jwt.claim.role', true), ''), auth.role()) <> 'service_role'
+     and not public.is_admin() then
     new.status := 'nouvelle';
   end if;
 
@@ -213,18 +231,27 @@ begin
     select
       true,
       p.name,
-      coalesce(p.promo_price, p.price, 0)
+      p.price,
+      p.promo_price
     into
       v_found,
       v_product_name,
-      v_unit_price
+      v_raw_price,
+      v_raw_promo
     from public.products p
     where p.id = v_product_id
       and p.published = true
     limit 1;
 
     if not coalesce(v_found, false) then
-      raise exception 'Création introuvable ou non publiée : %', v_product_id;
+      raise exception 'Création introuvable : %', v_product_id;
+    end if;
+
+    if v_raw_promo is null and v_raw_price is null then
+      v_unit_price := 0;
+      v_has_quote := true;
+    else
+      v_unit_price := greatest(0, coalesce(v_raw_promo, v_raw_price, 0));
     end if;
 
     v_total := v_total + (v_unit_price * v_qty);
@@ -245,13 +272,14 @@ begin
 
   new.items := v_new_items;
   new.total_amount := v_total;
+  new.total_label := case when v_has_quote or v_total = 0 then 'sur devis' else null end;
   return new;
 end;
 $$;
 
 drop trigger if exists trg_recalculate_order_totals on public.orders;
 create trigger trg_recalculate_order_totals
-  before insert or update on public.orders
+  before insert on public.orders
   for each row
   execute function public.recalculate_order_totals();
 

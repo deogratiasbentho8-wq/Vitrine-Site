@@ -2,34 +2,31 @@ import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useStudio } from '../context/StudioContext.tsx';
-import { AnimatedWavesCanvas } from './AnimatedWavesCanvas.tsx';
 
 export function Hero() {
   const {
     data: { config },
   } = useStudio();
 
-  return (
-    <section className="relative overflow-hidden border-b border-black/10 bg-[var(--brand-surface)] text-[var(--brand-primary)]">
-      <div className="pointer-events-none absolute inset-0 z-0 opacity-75">
-        <AnimatedWavesCanvas variant="light" intensity={0.95} />
-      </div>
+  const sloganText = config.slogan?.trim() || 'L’élégance dans la simplicité';
 
+  return (
+    <section className="relative overflow-hidden border-b border-[var(--brand-border)] bg-transparent text-[var(--brand-heading)]">
       {/* Décor graphique discret : filets verticaux architecturaux */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-px -translate-x-1/2 bg-black/5 lg:block"
+        className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-px -translate-x-1/2 bg-[var(--brand-border)] lg:block"
       />
 
       <div className="relative z-10 mx-auto max-w-[1320px] px-4 pt-8 pb-14 sm:px-6 sm:pt-12 sm:pb-20 lg:px-8 lg:pt-14 lg:pb-24">
         {/* Bandeau éditorial supérieur de couverture */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-black/10 pb-5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--brand-border)] pb-5 text-xs">
           <div className="flex items-center gap-3">
             {config.logoUrl && (
               <img
                 src={config.logoUrl}
                 alt={`Emblème ${config.companyName}`}
-                className="h-9 w-9 rounded-full border border-[#C8A96A]/70 bg-white object-cover shrink-0"
+                className="h-9 w-9 rounded-full border border-[#C8A96A]/70 bg-[#FAF7F2] object-cover shrink-0"
               />
             )}
             <span className="uppercase tracking-[0.22em] font-medium text-[var(--brand-muted)]">
@@ -38,16 +35,18 @@ export function Hero() {
           </div>
 
           <div className="flex items-center gap-4 text-[11px] uppercase tracking-[0.2em] text-[var(--brand-muted)]">
-            <span className="text-[var(--brand-accent)] font-medium">{config.slogan}</span>
-            <span aria-hidden="true" className="hidden sm:inline text-black/20">
-              |
+            <span>Édition Sur Mesure</span>
+            <span aria-hidden="true" className="hidden sm:inline opacity-35">
+              ·
             </span>
-            <span className="hidden sm:inline">Édition Sur Mesure</span>
+            <span className="hidden sm:inline text-[var(--brand-accent)] font-medium">
+              Savoir-Faire &amp; Étoffes Nobles
+            </span>
           </div>
         </div>
 
         {/* Composition typographique centrale libre & asymétrique */}
-        <div className="couture-reveal pt-12 pb-12 sm:pt-16 sm:pb-16 lg:pt-20 lg:pb-20 space-y-12 lg:space-y-16">
+        <div className="couture-reveal pt-12 pb-12 sm:pt-16 sm:pb-16 lg:pt-20 lg:pb-20 space-y-10 lg:space-y-14">
           <div className="space-y-6">
             <div className="flex items-center gap-4">
               <span className="h-px w-12 bg-[var(--brand-accent)]" />
@@ -57,20 +56,26 @@ export function Hero() {
             </div>
 
             <h1
-              className="font-display font-medium uppercase leading-[0.88] tracking-[-0.025em] text-[var(--brand-primary)]"
+              className="font-display font-medium uppercase leading-[0.88] tracking-[-0.025em] text-[var(--brand-heading)]"
               style={{ fontSize: 'clamp(3.35rem, 10.2vw, 8.5rem)' }}
             >
               {config.companyName}
             </h1>
+
+            {/* Mise en évidence claire de la signature : L'ÉLÉGANCE DANS LA SIMPLICITÉ */}
+            <div className="pt-2 sm:pl-2">
+              <p
+                className="font-display headline-balance font-medium uppercase tracking-[0.14em] text-[var(--brand-accent)]"
+                style={{ fontSize: 'clamp(1.35rem, 3.1vw, 2.5rem)' }}
+              >
+                {sloganText}
+              </p>
+            </div>
           </div>
 
           <div className="grid items-end gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* Phrase signature & présentation concise décalée */}
+            {/* Présentation concise décalée */}
             <div className="space-y-5 lg:col-span-6 lg:col-start-2">
-              <p className="font-display headline-balance text-2xl italic leading-snug text-[var(--brand-secondary)] sm:text-3xl lg:text-4xl">
-                «&nbsp;L’élégance africaine, façonnée avec passion.&nbsp;»
-              </p>
-
               <div className="h-px w-20 bg-[var(--brand-accent)]/70" />
 
               <p className="max-w-lg text-sm leading-relaxed text-[var(--brand-muted)] sm:text-base">
@@ -83,14 +88,14 @@ export function Hero() {
               <div className="flex flex-wrap items-center gap-3.5 lg:justify-end">
                 <Link
                   to="/boutique"
-                  className="inline-flex min-h-[48px] items-center gap-3 bg-[var(--brand-primary)] px-7 text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF7F2] transition-all duration-300 hover:bg-[var(--brand-secondary)] whitespace-nowrap shrink-0"
+                  className="inline-flex min-h-[48px] items-center gap-3 bg-[var(--brand-btn-bg)] px-7 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-btn-text)] transition-colors duration-200 hover:bg-[var(--brand-btn-hover)] whitespace-nowrap shrink-0"
                 >
                   <span>Découvrir les créations</span>
-                  <ArrowRight className="h-4 w-4 text-[#C8A96A]" />
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   to="/rendez-vous"
-                  className="inline-flex min-h-[48px] items-center border border-[var(--brand-primary)]/35 bg-transparent px-7 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-primary)] transition-colors duration-300 hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary)] hover:text-[#FAF7F2] whitespace-nowrap shrink-0"
+                  className="inline-flex min-h-[48px] items-center border border-[var(--brand-border-strong)] bg-[var(--brand-surface-glass)] px-7 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-heading)] transition-colors duration-200 hover:border-[var(--brand-accent)] hover:text-[var(--brand-accent)] whitespace-nowrap shrink-0"
                 >
                   Prendre rendez-vous
                 </Link>
@@ -103,27 +108,27 @@ export function Hero() {
         </div>
 
         {/* Sommaire éditorial bas de couverture (100% typographique) */}
-        <div className="grid grid-cols-2 gap-6 border-t border-black/10 pt-6 text-xs sm:grid-cols-4">
-          <Link to="/collections/homme" className="group flex items-baseline justify-between border-r border-black/8 pr-4">
-            <span className="font-display text-lg font-medium text-[var(--brand-primary)] transition-colors group-hover:text-[var(--brand-accent)]">
+        <div className="grid grid-cols-2 gap-6 border-t border-[var(--brand-border)] pt-6 text-xs sm:grid-cols-4">
+          <Link to="/collections/homme" className="group flex items-baseline justify-between border-r border-[var(--brand-border)] pr-4">
+            <span className="font-display text-lg font-medium text-[var(--brand-heading)] transition-colors group-hover:text-[var(--brand-accent)]">
               Homme
             </span>
             <span className="font-mono-tabular text-[11px] text-[var(--brand-muted)]">01</span>
           </Link>
-          <Link to="/collections/femme" className="group flex items-baseline justify-between sm:border-r sm:border-black/8 sm:pr-4">
-            <span className="font-display text-lg font-medium text-[var(--brand-primary)] transition-colors group-hover:text-[var(--brand-accent)]">
+          <Link to="/collections/femme" className="group flex items-baseline justify-between sm:border-r sm:border-[var(--brand-border)] sm:pr-4">
+            <span className="font-display text-lg font-medium text-[var(--brand-heading)] transition-colors group-hover:text-[var(--brand-accent)]">
               Femme
             </span>
             <span className="font-mono-tabular text-[11px] text-[var(--brand-muted)]">02</span>
           </Link>
-          <Link to="/collections/enfant" className="group flex items-baseline justify-between border-r border-black/8 pr-4">
-            <span className="font-display text-lg font-medium text-[var(--brand-primary)] transition-colors group-hover:text-[var(--brand-accent)]">
+          <Link to="/collections/enfant" className="group flex items-baseline justify-between border-r border-[var(--brand-border)] pr-4">
+            <span className="font-display text-lg font-medium text-[var(--brand-heading)] transition-colors group-hover:text-[var(--brand-accent)]">
               Enfant
             </span>
             <span className="font-mono-tabular text-[11px] text-[var(--brand-muted)]">03</span>
           </Link>
           <Link to="/sur-mesure" className="group flex items-baseline justify-between">
-            <span className="font-display text-lg font-medium text-[var(--brand-primary)] transition-colors group-hover:text-[var(--brand-accent)]">
+            <span className="font-display text-lg font-medium text-[var(--brand-heading)] transition-colors group-hover:text-[var(--brand-accent)]">
               Sur mesure
             </span>
             <span className="font-mono-tabular text-[11px] text-[var(--brand-accent)]">Atelier</span>

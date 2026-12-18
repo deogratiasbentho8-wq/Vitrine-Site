@@ -61,13 +61,13 @@ export function Appointment() {
         canonicalPath="/rendez-vous"
       />
 
-      <section className="border-b border-black/8 bg-[var(--brand-surface)] py-14 lg:py-16">
+      <section className="border-b border-[var(--brand-border)] bg-[var(--brand-surface-glass)] py-14 lg:py-16">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl space-y-3">
-            <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--brand-muted)]">
+            <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--brand-accent)]">
               Rendez-vous Privé · {config.companyName}
             </p>
-            <h1 className="font-display headline-balance text-4xl font-semibold text-[var(--brand-primary)] sm:text-5xl">
+            <h1 className="font-display headline-balance text-4xl font-semibold text-[var(--brand-heading)] sm:text-5xl">
               Prendre rendez-vous avec le styliste
             </h1>
             <p className="text-base leading-relaxed text-[var(--brand-muted)]">
@@ -77,22 +77,22 @@ export function Appointment() {
         </div>
       </section>
 
-      <section className="bg-white py-16">
+      <section className="bg-[var(--brand-surface-alt-glass)] py-16">
         <div className="mx-auto grid max-w-[1320px] gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-7">
             {confirmedRef ? (
-              <div className="border border-emerald-700/25 bg-emerald-50 p-8 space-y-4">
-                <div className="flex items-center gap-2 text-base font-semibold text-emerald-900">
+              <div className="border border-emerald-500/35 bg-emerald-950/40 p-8 space-y-4">
+                <div className="flex items-center gap-2 text-base font-semibold text-emerald-300">
                   <CheckCircle2 className="h-5 w-5" />
                   <span>Demande de rendez-vous enregistrée · {confirmedRef}</span>
                 </div>
-                <p className="text-sm leading-relaxed text-emerald-950/80">
+                <p className="text-sm leading-relaxed text-[var(--brand-ink)]/85">
                   Votre demande a été enregistrée dans notre agenda administrateur. L’atelier vous confirmera l’horaire exact par téléphone ou WhatsApp.
                 </p>
                 <button
                   type="button"
                   onClick={() => setConfirmedRef(null)}
-                  className="inline-flex h-10 items-center bg-[var(--brand-primary)] px-4 text-xs font-medium text-[#FAF7F2] cursor-pointer"
+                  className="inline-flex h-10 items-center bg-[var(--brand-btn-bg)] px-4 text-xs font-semibold text-[var(--brand-btn-text)] cursor-pointer"
                 >
                   Planifier un autre rendez-vous
                 </button>
@@ -100,10 +100,10 @@ export function Appointment() {
             ) : (
               <form
                 onSubmit={handleSubmit}
-                className="border border-black/10 bg-[var(--brand-surface)] p-6 sm:p-8 space-y-5"
+                className="border border-[var(--brand-border)] bg-[var(--brand-card)] p-6 sm:p-8 space-y-5"
               >
                 {error && (
-                  <div className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                  <div className="border border-red-400/40 bg-red-950/40 px-4 py-3 text-sm text-red-200">
                     {error}
                   </div>
                 )}
@@ -118,7 +118,7 @@ export function Appointment() {
                       required
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
-                      className="h-11 w-full border border-black/15 bg-white px-3.5 text-sm outline-none focus:border-[var(--brand-primary)]"
+                      className="h-11 w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] px-3.5 text-sm text-[var(--brand-ink)] outline-none focus:border-[var(--brand-accent)]"
                     />
                   </div>
                   <div>
@@ -130,7 +130,7 @@ export function Appointment() {
                       required
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
-                      className="h-11 w-full border border-black/15 bg-white px-3.5 text-sm outline-none focus:border-[var(--brand-primary)]"
+                      className="h-11 w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] px-3.5 text-sm text-[var(--brand-ink)] outline-none focus:border-[var(--brand-accent)]"
                     />
                   </div>
                 </div>
@@ -145,7 +145,7 @@ export function Appointment() {
                       required
                       value={preferredDate}
                       onChange={(e) => setPreferredDate(e.target.value)}
-                      className="h-11 w-full border border-black/15 bg-white px-3.5 text-sm outline-none focus:border-[var(--brand-primary)]"
+                      className="h-11 w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] px-3.5 text-sm text-[var(--brand-ink)] outline-none focus:border-[var(--brand-accent)]"
                     />
                   </div>
                   <div>
@@ -155,7 +155,7 @@ export function Appointment() {
                     <select
                       value={serviceType}
                       onChange={(e) => setServiceType(e.target.value)}
-                      className="h-11 w-full border border-black/15 bg-white px-3 text-sm outline-none focus:border-[var(--brand-primary)]"
+                      className="h-11 w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] px-3 text-sm text-[var(--brand-ink)] outline-none focus:border-[var(--brand-accent)]"
                     >
                       {services.map((s) => (
                         <option key={s.id} value={s.title}>
@@ -176,16 +176,16 @@ export function Appointment() {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Précisez vos disponibilités horaires, le nombre de tenues ou l’événement prévu..."
-                    className="w-full border border-black/15 bg-white p-3.5 text-sm outline-none focus:border-[var(--brand-primary)]"
+                    className="w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] p-3.5 text-sm text-[var(--brand-ink)] placeholder:text-[var(--brand-muted)] outline-none focus:border-[var(--brand-accent)]"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex h-11 items-center gap-2 bg-[var(--brand-primary)] px-6 text-sm font-medium text-[#FAF7F2] hover:bg-[var(--brand-secondary)] disabled:opacity-60 cursor-pointer"
+                  className="inline-flex h-11 items-center gap-2 bg-[var(--brand-btn-bg)] px-6 text-sm font-semibold text-[var(--brand-btn-text)] hover:bg-[var(--brand-btn-hover)] disabled:opacity-60 cursor-pointer"
                 >
-                  <Calendar className="h-4 w-4 text-[#C8A96A]" />
+                  <Calendar className="h-4 w-4" />
                   <span>{submitting ? 'Enregistrement...' : 'Demander ce rendez-vous'}</span>
                 </button>
               </form>
@@ -193,8 +193,8 @@ export function Appointment() {
           </div>
 
           <div className="lg:col-span-5 space-y-6">
-            <div className="border border-black/10 bg-[var(--brand-surface)] p-6 sm:p-8 space-y-4">
-              <h2 className="font-display text-2xl font-semibold text-[var(--brand-primary)]">
+            <div className="border border-[var(--brand-border)] bg-[var(--brand-card)] p-6 sm:p-8 space-y-4">
+              <h2 className="font-display text-2xl font-semibold text-[var(--brand-heading)]">
                 Déroulement d’un rendez-vous
               </h2>
               <ol className="space-y-3 text-sm text-[var(--brand-muted)]">
@@ -202,7 +202,7 @@ export function Appointment() {
                 <li>02. Découverte des étoffes (kente, bogolan, wax, dentelle, soie).</li>
                 <li>03. Prise de mesures et validation du calendrier d’essayages.</li>
               </ol>
-              <div className="border-t border-black/10 pt-4">
+              <div className="border-t border-[var(--brand-border)] pt-4">
                 <p className="mb-3 text-xs text-[var(--brand-muted)]">
                   Besoin d’une confirmation rapide de disponibilité ?
                 </p>

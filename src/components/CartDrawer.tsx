@@ -92,13 +92,13 @@ export function CartDrawer() {
       role="dialog"
       aria-modal="true"
       aria-label="Panier et commande"
-      className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex justify-end bg-black/65 backdrop-blur-[2px]"
     >
-      <div className="flex h-full w-full max-w-md flex-col bg-[var(--brand-surface)] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-black/10 px-6 py-4">
+      <div className="flex h-full w-full max-w-md flex-col border-l border-[var(--brand-border)] bg-[var(--brand-card-solid)] text-[var(--brand-ink)] shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[var(--brand-border)] px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <ShoppingBag className="h-5 w-5 text-[var(--brand-primary)]" />
-            <h2 className="font-display text-2xl font-semibold text-[var(--brand-primary)]">
+            <ShoppingBag className="h-5 w-5 text-[var(--brand-accent)]" />
+            <h2 className="font-display text-2xl font-semibold text-[var(--brand-heading)]">
               Votre sélection
             </h2>
           </div>
@@ -109,7 +109,7 @@ export function CartDrawer() {
               setIsCartOpen(false);
             }}
             aria-label="Fermer le panier"
-            className="inline-flex h-10 w-10 items-center justify-center border border-black/10 text-[var(--brand-ink)] hover:border-black/30 cursor-pointer"
+            className="inline-flex h-10 w-10 items-center justify-center border border-[var(--brand-border)] text-[var(--brand-ink)] hover:border-[var(--brand-border-strong)] cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -117,12 +117,12 @@ export function CartDrawer() {
 
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
           {confirmedOrder ? (
-            <div className="border border-emerald-700/25 bg-emerald-50 p-6 space-y-4">
-              <div className="flex items-center gap-2 text-emerald-800 font-semibold text-sm">
+            <div className="border border-emerald-500/35 bg-emerald-950/40 p-6 space-y-4">
+              <div className="flex items-center gap-2 text-emerald-300 font-semibold text-sm">
                 <CheckCircle2 className="h-5 w-5" />
                 <span>Demande enregistrée · {confirmedOrder.orderNumber}</span>
               </div>
-              <p className="text-sm leading-relaxed text-emerald-950/80">
+              <p className="text-sm leading-relaxed text-[var(--brand-ink)]/85">
                 Votre commande est enregistrée dans notre suivi atelier. Transmettez-la sur WhatsApp ci-dessous pour finaliser la confirmation et la livraison.
               </p>
               <div className="flex flex-col gap-2.5">
@@ -141,7 +141,7 @@ export function CartDrawer() {
                     setConfirmedOrder(null);
                     setIsCartOpen(false);
                   }}
-                  className="inline-flex h-10 items-center justify-center border border-black/15 bg-white px-4 text-xs font-medium text-[var(--brand-primary)] cursor-pointer"
+                  className="inline-flex h-10 items-center justify-center border border-[var(--brand-border)] bg-[var(--brand-input-bg)] px-4 text-xs font-medium text-[var(--brand-heading)] cursor-pointer"
                 >
                   Continuer la visite
                 </button>
@@ -149,14 +149,14 @@ export function CartDrawer() {
             </div>
           ) : cart.length === 0 ? (
             <div className="py-16 text-center space-y-3">
-              <p className="font-display text-2xl text-[var(--brand-primary)]">Votre panier est vide</p>
+              <p className="font-display text-2xl text-[var(--brand-heading)]">Votre panier est vide</p>
               <p className="text-sm text-[var(--brand-muted)]">
                 Les créations marquées « Disponible » avec tarif défini peuvent être ajoutées au panier. Pour une tenue personnalisée, utilisez l’espace Sur mesure.
               </p>
             </div>
           ) : (
             <>
-              <ul className="divide-y divide-black/8">
+              <ul className="divide-y divide-[var(--brand-border)]">
                 {cart.map(({ product, quantity, selectedSize, selectedColor }) => {
                   const unit = product.promoPrice ?? product.price ?? 0;
                   return (
@@ -174,7 +174,7 @@ export function CartDrawer() {
                       <div className="flex flex-1 flex-col justify-between">
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <h3 className="text-sm font-semibold text-[var(--brand-primary)]">
+                            <h3 className="text-sm font-semibold text-[var(--brand-heading)]">
                               {product.name}
                             </h3>
                             {(selectedSize || selectedColor) && (
@@ -190,21 +190,21 @@ export function CartDrawer() {
                             type="button"
                             onClick={() => removeFromCart(product.id, selectedSize, selectedColor)}
                             aria-label={`Retirer ${product.name}`}
-                            className="p-1 text-[var(--brand-muted)] hover:text-red-700 cursor-pointer"
+                            className="p-1 text-[var(--brand-muted)] hover:text-red-400 cursor-pointer"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
                         </div>
 
                         <div className="mt-2 flex items-center justify-between">
-                          <div className="inline-flex items-center border border-black/15 bg-white">
+                          <div className="inline-flex items-center border border-[var(--brand-border)] bg-[var(--brand-input-bg)]">
                             <button
                               type="button"
                               aria-label="Diminuer la quantité"
                               onClick={() =>
                                 updateCartQuantity(product.id, quantity - 1, selectedSize, selectedColor)
                               }
-                              className="flex h-8 w-8 items-center justify-center hover:bg-black/5 cursor-pointer"
+                              className="flex h-8 w-8 items-center justify-center hover:bg-white/5 cursor-pointer"
                             >
                               <Minus className="h-3.5 w-3.5" />
                             </button>
@@ -217,13 +217,13 @@ export function CartDrawer() {
                               onClick={() =>
                                 updateCartQuantity(product.id, quantity + 1, selectedSize, selectedColor)
                               }
-                              className="flex h-8 w-8 items-center justify-center hover:bg-black/5 cursor-pointer"
+                              className="flex h-8 w-8 items-center justify-center hover:bg-white/5 cursor-pointer"
                             >
                               <Plus className="h-3.5 w-3.5" />
                             </button>
                           </div>
 
-                          <span className="text-sm font-semibold text-[var(--brand-primary)] tabular-nums">
+                          <span className="text-sm font-semibold text-[var(--brand-heading)] tabular-nums">
                             {(unit * quantity).toLocaleString('fr-FR')} {product.currency}
                           </span>
                         </div>
@@ -233,13 +233,13 @@ export function CartDrawer() {
                 })}
               </ul>
 
-              <form onSubmit={handleSubmitOrder} className="space-y-3 border-t border-black/10 pt-5">
-                <h3 className="text-sm font-semibold text-[var(--brand-primary)]">
+              <form onSubmit={handleSubmitOrder} className="space-y-3 border-t border-[var(--brand-border)] pt-5">
+                <h3 className="text-sm font-semibold text-[var(--brand-heading)]">
                   Finaliser la demande par WhatsApp
                 </h3>
 
                 {formError && (
-                  <p className="border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+                  <p className="border border-red-400/40 bg-red-950/40 px-3 py-2 text-xs text-red-200">
                     {formError}
                   </p>
                 )}
@@ -253,7 +253,7 @@ export function CartDrawer() {
                     required
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    className="h-10 w-full border border-black/15 bg-white px-3 text-sm outline-none focus:border-[var(--brand-primary)]"
+                    className="h-10 w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] px-3 text-sm text-[var(--brand-ink)] outline-none focus:border-[var(--brand-accent)]"
                   />
                 </div>
 
@@ -266,7 +266,7 @@ export function CartDrawer() {
                     required
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
-                    className="h-10 w-full border border-black/15 bg-white px-3 text-sm outline-none focus:border-[var(--brand-primary)]"
+                    className="h-10 w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] px-3 text-sm text-[var(--brand-ink)] outline-none focus:border-[var(--brand-accent)]"
                   />
                 </div>
 
@@ -278,7 +278,7 @@ export function CartDrawer() {
                     type="text"
                     value={deliveryAddress}
                     onChange={(e) => setDeliveryAddress(e.target.value)}
-                    className="h-10 w-full border border-black/15 bg-white px-3 text-sm outline-none focus:border-[var(--brand-primary)]"
+                    className="h-10 w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] px-3 text-sm text-[var(--brand-ink)] outline-none focus:border-[var(--brand-accent)]"
                   />
                 </div>
 
@@ -290,11 +290,11 @@ export function CartDrawer() {
                     rows={2}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    className="w-full border border-black/15 bg-white p-3 text-sm outline-none focus:border-[var(--brand-primary)]"
+                    className="w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] p-3 text-sm text-[var(--brand-ink)] outline-none focus:border-[var(--brand-accent)]"
                   />
                 </div>
 
-                <div className="flex items-center justify-between border-t border-black/10 pt-4 text-base font-semibold text-[var(--brand-primary)] tabular-nums">
+                <div className="flex items-center justify-between border-t border-[var(--brand-border)] pt-4 text-base font-semibold text-[var(--brand-heading)] tabular-nums">
                   <span>Total estimé</span>
                   <span>
                     {cartSubtotal.toLocaleString('fr-FR')} {currency}

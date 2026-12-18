@@ -42,14 +42,14 @@ export function Shop() {
         canonicalPath="/boutique"
       />
 
-      <section className="border-b border-black/8 bg-[var(--brand-surface)] py-14 lg:py-16">
+      <section className="border-b border-[var(--brand-border)] bg-[var(--brand-surface-glass)] py-14 lg:py-16">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl space-y-3">
-              <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--brand-muted)]">
+              <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--brand-accent)]">
                 Boutique &amp; Éditions · {config.companyName}
               </p>
-              <h1 className="font-display headline-balance text-4xl font-semibold text-[var(--brand-primary)] sm:text-5xl">
+              <h1 className="font-display headline-balance text-4xl font-semibold text-[var(--brand-heading)] sm:text-5xl">
                 Créations &amp; commandes sur mesure
               </h1>
               <p className="text-base leading-relaxed text-[var(--brand-muted)]">
@@ -59,21 +59,21 @@ export function Shop() {
 
             <Link
               to="/sur-mesure"
-              className="inline-flex h-11 items-center bg-[var(--brand-primary)] px-6 text-xs font-medium text-[#FAF7F2] hover:bg-[var(--brand-secondary)] whitespace-nowrap shrink-0"
+              className="inline-flex h-11 items-center bg-[var(--brand-btn-bg)] px-6 text-xs font-semibold text-[var(--brand-btn-text)] hover:bg-[var(--brand-btn-hover)] whitespace-nowrap shrink-0"
             >
               Demander une création sur mesure
             </Link>
           </div>
 
-          <div className="mt-8 flex flex-col gap-4 border-t border-black/10 pt-6 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-wrap items-center gap-1.5 bg-[var(--brand-surface-alt)] p-1.5">
+          <div className="mt-8 flex flex-col gap-4 border-t border-[var(--brand-border)] pt-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-wrap items-center gap-1.5 border border-[var(--brand-border)] bg-[var(--brand-surface-alt-glass)] p-1.5">
               <button
                 type="button"
                 onClick={() => setSelectedCategory('all')}
                 className={`px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   selectedCategory === 'all'
-                    ? 'bg-white text-[var(--brand-primary)] shadow-sm'
-                    : 'text-[var(--brand-muted)] hover:text-[var(--brand-primary)]'
+                    ? 'bg-[var(--brand-btn-bg)] text-[var(--brand-btn-text)] font-semibold'
+                    : 'text-[var(--brand-muted)] hover:text-[var(--brand-heading)]'
                 }`}
               >
                 Tout voir ({products.length})
@@ -85,8 +85,8 @@ export function Shop() {
                   onClick={() => setSelectedCategory(cat.id)}
                   className={`px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     selectedCategory === cat.id
-                      ? 'bg-white text-[var(--brand-primary)] shadow-sm'
-                      : 'text-[var(--brand-muted)] hover:text-[var(--brand-primary)]'
+                      ? 'bg-[var(--brand-btn-bg)] text-[var(--brand-btn-text)] font-semibold'
+                      : 'text-[var(--brand-muted)] hover:text-[var(--brand-heading)]'
                   }`}
                 >
                   {cat.name}
@@ -103,7 +103,7 @@ export function Shop() {
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Rechercher modèle, tissu, SKU..."
                   aria-label="Rechercher dans la boutique"
-                  className="h-10 w-full border border-black/15 bg-white pl-9 pr-3 text-sm outline-none focus:border-[var(--brand-primary)]"
+                  className="h-10 w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] pl-9 pr-3 text-sm text-[var(--brand-ink)] placeholder:text-[var(--brand-muted)] outline-none focus:border-[var(--brand-accent)]"
                 />
               </div>
 
@@ -113,7 +113,7 @@ export function Shop() {
                   setAvailabilityFilter(e.target.value as typeof availabilityFilter)
                 }
                 aria-label="Filtrer par disponibilité"
-                className="h-10 border border-black/15 bg-white px-3 text-xs font-medium text-[var(--brand-ink)] outline-none focus:border-[var(--brand-primary)]"
+                className="h-10 border border-[var(--brand-border)] bg-[var(--brand-input-bg)] px-3 text-xs font-medium text-[var(--brand-ink)] outline-none focus:border-[var(--brand-accent)]"
               >
                 <option value="all">Toutes disponibilités</option>
                 <option value="disponible">Disponibles en boutique</option>
@@ -124,11 +124,11 @@ export function Shop() {
         </div>
       </section>
 
-      <section className="bg-white py-14">
+      <section className="bg-[var(--brand-surface-alt-glass)] py-14">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           {filteredProducts.length === 0 ? (
-            <div className="border border-black/10 bg-[var(--brand-surface)] p-12 text-center space-y-3">
-              <p className="font-display text-2xl text-[var(--brand-primary)]">
+            <div className="border border-[var(--brand-border)] bg-[var(--brand-card)] p-12 text-center space-y-3">
+              <p className="font-display text-2xl text-[var(--brand-heading)]">
                 Aucune création ne correspond à votre sélection
               </p>
               <button
@@ -138,7 +138,7 @@ export function Shop() {
                   setSelectedCategory('all');
                   setAvailabilityFilter('all');
                 }}
-                className="inline-flex h-10 items-center bg-[var(--brand-primary)] px-4 text-xs font-medium text-[#FAF7F2] cursor-pointer"
+                className="inline-flex h-10 items-center bg-[var(--brand-btn-bg)] px-4 text-xs font-semibold text-[var(--brand-btn-text)] cursor-pointer"
               >
                 Réinitialiser les filtres
               </button>

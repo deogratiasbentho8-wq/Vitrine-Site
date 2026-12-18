@@ -1,13 +1,24 @@
 @import "tailwindcss";
 
 :root {
-  --brand-primary: #0b0b0c;
-  --brand-secondary: #1e1c1a;
+  --brand-primary: #12100f;
+  --brand-secondary: #25211d;
   --brand-accent: #c8a96a;
-  --brand-surface: #faf7f2;
-  --brand-surface-alt: #ede6da;
-  --brand-ink: #141312;
-  --brand-muted: #665f56;
+  --brand-surface: #191715;
+  --brand-surface-alt: #221f1c;
+  --brand-ink: #f4efe6;
+  --brand-muted: #b5ac9e;
+  --brand-heading: #f4efe6;
+  --brand-card: rgba(34, 31, 28, 0.84);
+  --brand-card-solid: #221f1c;
+  --brand-surface-glass: rgba(25, 23, 21, 0.78);
+  --brand-surface-alt-glass: rgba(34, 31, 28, 0.82);
+  --brand-border: rgba(244, 239, 230, 0.12);
+  --brand-border-strong: rgba(200, 169, 106, 0.42);
+  --brand-btn-bg: #c8a96a;
+  --brand-btn-text: #141210;
+  --brand-btn-hover: #d8ba7c;
+  --brand-input-bg: rgba(18, 16, 15, 0.74);
   --brand-terracotta: #8b4a2b;
   --font-display: "Cormorant Garamond", Georgia, serif;
   --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -28,6 +39,7 @@
     color: var(--brand-ink);
     font-family: var(--font-body);
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
   }
 
   h1,

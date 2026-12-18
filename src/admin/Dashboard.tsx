@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Briefcase,
+  Database,
   ExternalLink,
   Eye,
   EyeOff,
@@ -47,6 +48,7 @@ export function AdminDashboard() {
   const [confirmPasscode, setConfirmPasscode] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [authSubmitting, setAuthSubmitting] = useState(false);
+  const [importingLocal, setImportingLocal] = useState(false);
 
   // Services & real client reviews inline forms
   const [newServiceTitle, setNewServiceTitle] = useState('');
@@ -330,14 +332,47 @@ export function AdminDashboard() {
                             : 'Serveur local sécurisé'}
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={logoutAdmin}
-                        className="inline-flex h-9 items-center gap-2 border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 lg:hidden cursor-pointer"
-                      >
-                        <LogOut className="h-3.5 w-3.5" />
-                        <span>Déconnexion</span>
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {authStatus.backendMode === 'supabase' && (
+                          <button
+                            type="button"
+                            disabled={importingLocal}
+                            onClick={async () => {
+                              setImportingLocal(true);
+                              try {
+                                await databaseService.importLocalToSupabase(adminToken);
+                                await loadAdminData();
+                                showToast('Données locales importées vers Supabase avec succès.');
+                              } catch (err) {
+                                showToast(
+                                  err instanceof Error
+                                    ? err.message
+                                    : 'Impossible d’importer les données locales.',
+                                  'error'
+                                );
+                              } finally {
+                                setImportingLocal(false);
+                              }
+                            }}
+                            className="inline-flex h-9 items-center gap-2 border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:border-[#0B0B0C] disabled:opacity-60 cursor-pointer"
+                          >
+                            <Database className="h-3.5 w-3.5 text-[#C8A96A]" />
+                            <span>
+                              {importingLocal
+                                ? 'Importation...'
+                                : 'Importer le fichier local vers Supabase'}
+                            </span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={logoutAdmin}
+                          className="inline-flex h-9 items-center gap-2 border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 lg:hidden cursor-pointer"
+                        >
+                          <LogOut className="h-3.5 w-3.5" />
+                          <span>Déconnexion</span>
+                        </button>
+                      </div>
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

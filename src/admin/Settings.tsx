@@ -15,20 +15,25 @@ export function AdminSettings({ token, config, onChanged }: AdminSettingsProps) 
   const [draft, setDraft] = useState<SiteConfig>(config);
   const [saving, setSaving] = useState(false);
 
+  const isValidMediaFile = (file: File) => {
+    const allowed = ['image/webp', 'image/jpeg', 'image/png'];
+    if (!allowed.includes(file.type)) {
+      showToast('Format accepté : WebP, JPEG ou PNG uniquement.', 'error');
+      return false;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('L’image ne doit pas dépasser 5 Mo.', 'error');
+      return false;
+    }
+    return true;
+  };
+
   const handleImageFile = (
     e: React.ChangeEvent<HTMLInputElement>,
     field: 'logoUrl' | 'heroImageUrl' | 'aboutImageUrl' | 'stylistPhotoUrl'
   ) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      showToast('Veuillez sélectionner un fichier image valide.', 'error');
-      return;
-    }
-    if (file.size > 2 * 1024 * 1024) {
-      showToast('L’image ne doit pas dépasser 2 Mo.', 'error');
-      return;
-    }
+    if (!file || !isValidMediaFile(file)) return;
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
@@ -43,15 +48,7 @@ export function AdminSettings({ token, config, onChanged }: AdminSettingsProps) 
     slug: 'homme' | 'femme' | 'enfant'
   ) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      showToast('Veuillez sélectionner un fichier image valide.', 'error');
-      return;
-    }
-    if (file.size > 2 * 1024 * 1024) {
-      showToast('L’image ne doit pas dépasser 2 Mo.', 'error');
-      return;
-    }
+    if (!file || !isValidMediaFile(file)) return;
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {

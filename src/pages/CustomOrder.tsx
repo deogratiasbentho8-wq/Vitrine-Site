@@ -36,12 +36,12 @@ export function CustomOrder() {
   const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      setError('Veuillez sélectionner un fichier image valide (JPG, PNG, WebP).');
+    if (!['image/webp', 'image/jpeg', 'image/png'].includes(file.type)) {
+      setError('Format accepté : WebP, JPEG ou PNG uniquement.');
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
-      setError('L’image de référence ne doit pas dépasser 2 Mo.');
+    if (file.size > 5 * 1024 * 1024) {
+      setError('L’image de référence ne doit pas dépasser 5 Mo.');
       return;
     }
     const reader = new FileReader();
@@ -105,13 +105,13 @@ export function CustomOrder() {
         canonicalPath="/sur-mesure"
       />
 
-      <section className="border-b border-black/8 bg-[var(--brand-surface)] py-14 lg:py-16">
+      <section className="border-b border-[var(--brand-border)] bg-[var(--brand-surface-glass)] py-14 lg:py-16">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl space-y-3">
-            <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--brand-muted)]">
+            <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--brand-accent)]">
               Atelier Sur Mesure · {config.companyName}
             </p>
-            <h1 className="font-display headline-balance text-4xl font-semibold text-[var(--brand-primary)] sm:text-5xl">
+            <h1 className="font-display headline-balance text-4xl font-semibold text-[var(--brand-heading)] sm:text-5xl">
               Commander une création sur mesure
             </h1>
             <p className="text-base leading-relaxed text-[var(--brand-muted)]">
@@ -121,15 +121,15 @@ export function CustomOrder() {
         </div>
       </section>
 
-      <section className="bg-white py-16">
+      <section className="bg-[var(--brand-surface-alt-glass)] py-16">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           {submittedRef ? (
-            <div className="border border-emerald-700/25 bg-emerald-50 p-8 space-y-4">
-              <div className="flex items-center gap-2.5 text-base font-semibold text-emerald-900">
+            <div className="border border-emerald-500/35 bg-emerald-950/40 p-8 space-y-4">
+              <div className="flex items-center gap-2.5 text-base font-semibold text-emerald-300">
                 <CheckCircle2 className="h-5 w-5" />
                 <span>Demande sur mesure enregistrée · {submittedRef.referenceNumber}</span>
               </div>
-              <p className="text-sm leading-relaxed text-emerald-950/80">
+              <p className="text-sm leading-relaxed text-[var(--brand-ink)]/85">
                 Votre fiche de demande a été transmise à l’atelier {config.companyName}. Vous pouvez également ouvrir WhatsApp pour poursuivre l’échange directement avec le styliste.
               </p>
               <div className="flex flex-wrap gap-3 pt-2">
@@ -149,7 +149,7 @@ export function CustomOrder() {
                     setDescription('');
                     setReferenceImageUrl('');
                   }}
-                  className="inline-flex h-11 items-center border border-black/15 bg-white px-5 text-xs font-medium text-[var(--brand-primary)] cursor-pointer"
+                  className="inline-flex h-11 items-center border border-[var(--brand-border)] bg-[var(--brand-input-bg)] px-5 text-xs font-medium text-[var(--brand-heading)] cursor-pointer"
                 >
                   Faire une nouvelle demande
                 </button>
@@ -158,10 +158,10 @@ export function CustomOrder() {
           ) : (
             <form
               onSubmit={handleSubmit}
-              className="border border-black/10 bg-[var(--brand-surface)] p-6 sm:p-10 space-y-6"
+              className="border border-[var(--brand-border)] bg-[var(--brand-card)] p-6 sm:p-10 space-y-6"
             >
               {error && (
-                <div className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                <div className="border border-red-400/40 bg-red-950/40 px-4 py-3 text-sm text-red-200">
                   {error}
                 </div>
               )}
@@ -177,7 +177,7 @@ export function CustomOrder() {
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="Votre nom complet"
-                    className="h-11 w-full border border-black/15 bg-white px-3.5 text-sm outline-none focus:border-[var(--brand-primary)]"
+                    className="h-11 w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] px-3.5 text-sm text-[var(--brand-ink)] placeholder:text-[var(--brand-muted)] outline-none focus:border-[var(--brand-accent)]"
                   />
                 </div>
                 <div>
@@ -190,7 +190,7 @@ export function CustomOrder() {
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="+..."
-                    className="h-11 w-full border border-black/15 bg-white px-3.5 text-sm outline-none focus:border-[var(--brand-primary)]"
+                    className="h-11 w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] px-3.5 text-sm text-[var(--brand-ink)] placeholder:text-[var(--brand-muted)] outline-none focus:border-[var(--brand-accent)]"
                   />
                 </div>
               </div>
@@ -203,7 +203,7 @@ export function CustomOrder() {
                   <select
                     value={garmentCategory}
                     onChange={(e) => setGarmentCategory(e.target.value)}
-                    className="h-11 w-full border border-black/15 bg-white px-3 text-sm outline-none focus:border-[var(--brand-primary)]"
+                    className="h-11 w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] px-3 text-sm text-[var(--brand-ink)] outline-none focus:border-[var(--brand-accent)]"
                   >
                     <option value="Femme">Femme (Robe, Ensemble, Dentelle, Wax)</option>
                     <option value="Homme">Homme (Costume africain, Boubou, Chemise)</option>
@@ -219,7 +219,7 @@ export function CustomOrder() {
                   <select
                     value={eventType}
                     onChange={(e) => setEventType(e.target.value)}
-                    className="h-11 w-full border border-black/15 bg-white px-3 text-sm outline-none focus:border-[var(--brand-primary)]"
+                    className="h-11 w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] px-3 text-sm text-[var(--brand-ink)] outline-none focus:border-[var(--brand-accent)]"
                   >
                     <option value="Mariage / Dot">Mariage / Dot</option>
                     <option value="Cérémonie / Gala">Cérémonie / Gala</option>
@@ -238,7 +238,7 @@ export function CustomOrder() {
                     type="date"
                     value={desiredDate}
                     onChange={(e) => setDesiredDate(e.target.value)}
-                    className="h-11 w-full border border-black/15 bg-white px-3 text-sm outline-none focus:border-[var(--brand-primary)]"
+                    className="h-11 w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] px-3 text-sm text-[var(--brand-ink)] outline-none focus:border-[var(--brand-accent)]"
                   />
                 </div>
               </div>
@@ -252,7 +252,7 @@ export function CustomOrder() {
                   value={measurements}
                   onChange={(e) => setMeasurements(e.target.value)}
                   placeholder="Ex. Taille M / 40, ou tour de poitrine, taille, hanches, stature..."
-                  className="h-11 w-full border border-black/15 bg-white px-3.5 text-sm outline-none focus:border-[var(--brand-primary)]"
+                  className="h-11 w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] px-3.5 text-sm text-[var(--brand-ink)] placeholder:text-[var(--brand-muted)] outline-none focus:border-[var(--brand-accent)]"
                 />
               </div>
 
@@ -266,16 +266,16 @@ export function CustomOrder() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Précisez la coupe souhaitée, les tissus (kente, bogolan, wax, dentelle, bazin), les couleurs et les finitions..."
-                  className="w-full border border-black/15 bg-white p-3.5 text-sm outline-none focus:border-[var(--brand-primary)]"
+                  className="w-full border border-[var(--brand-border)] bg-[var(--brand-input-bg)] p-3.5 text-sm text-[var(--brand-ink)] placeholder:text-[var(--brand-muted)] outline-none focus:border-[var(--brand-accent)]"
                 />
               </div>
 
-              <div className="space-y-3 border-t border-black/10 pt-5">
+              <div className="space-y-3 border-t border-[var(--brand-border)] pt-5">
                 <label className="block text-xs font-medium text-[var(--brand-ink)]">
                   Joindre une image de référence (facultatif)
                 </label>
                 <div className="flex flex-wrap items-center gap-3">
-                  <label className="inline-flex h-10 cursor-pointer items-center gap-2 border border-black/20 bg-white px-4 text-xs font-medium text-[var(--brand-primary)] hover:border-[var(--brand-primary)]">
+                  <label className="inline-flex h-10 cursor-pointer items-center gap-2 border border-[var(--brand-border-strong)] bg-[var(--brand-input-bg)] px-4 text-xs font-medium text-[var(--brand-heading)] hover:border-[var(--brand-accent)]">
                     <ImagePlus className="h-4 w-4 text-[var(--brand-accent)]" />
                     <span>Choisir une photo depuis votre appareil</span>
                     <input
@@ -291,12 +291,12 @@ export function CustomOrder() {
                     value={referenceImageUrl.startsWith('data:') ? '' : referenceImageUrl}
                     onChange={(e) => setReferenceImageUrl(e.target.value)}
                     placeholder="https://..."
-                    className="h-10 flex-1 min-w-[200px] border border-black/15 bg-white px-3 text-xs outline-none focus:border-[var(--brand-primary)]"
+                    className="h-10 flex-1 min-w-[200px] border border-[var(--brand-border)] bg-[var(--brand-input-bg)] px-3 text-xs text-[var(--brand-ink)] placeholder:text-[var(--brand-muted)] outline-none focus:border-[var(--brand-accent)]"
                   />
                 </div>
 
                 {referenceImageUrl && (
-                  <div className="relative inline-block border border-black/15 bg-white p-1.5">
+                  <div className="relative inline-block border border-[var(--brand-border)] bg-[var(--brand-card-solid)] p-1.5">
                     <img
                       src={referenceImageUrl}
                       alt="Aperçu de référence"
@@ -317,7 +317,7 @@ export function CustomOrder() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex h-12 w-full items-center justify-center bg-[var(--brand-primary)] px-6 text-sm font-medium text-[#FAF7F2] transition-colors hover:bg-[var(--brand-secondary)] disabled:opacity-60 cursor-pointer"
+                className="inline-flex h-12 w-full items-center justify-center bg-[var(--brand-btn-bg)] px-6 text-sm font-semibold text-[var(--brand-btn-text)] transition-colors hover:bg-[var(--brand-btn-hover)] disabled:opacity-60 cursor-pointer"
               >
                 {submitting ? 'Enregistrement en cours...' : 'Envoyer ma demande sur mesure'}
               </button>
