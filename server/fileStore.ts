@@ -130,6 +130,13 @@ export function createFileStore(options: { dataDir: string; storePath: string })
         mergedStore.config.theme = structuredClone(INITIAL_DEMO_DATA.config.theme);
         needsPersist = true;
       }
+      if (!mergedStore.products.some((p) => p.id.startsWith('bob-cat-'))) {
+        const addedCatalog = INITIAL_DEMO_DATA.products.filter((p) => p.id.startsWith('bob-cat-'));
+        if (addedCatalog.length > 0) {
+          mergedStore.products = [...addedCatalog, ...mergedStore.products];
+          needsPersist = true;
+        }
+      }
       if (needsPersist) {
         fs.writeFileSync(storePath, JSON.stringify(mergedStore, null, 2), 'utf8');
       }

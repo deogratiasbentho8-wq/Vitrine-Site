@@ -4,6 +4,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { useStudio } from '../context/StudioContext.tsx';
 
 const NAV_LINKS = [
+  { to: '/', label: 'Accueil' },
   { to: '/collections', label: 'Collections' },
   { to: '/boutique', label: 'Boutique' },
   { to: '/services', label: 'Services' },
@@ -38,15 +39,16 @@ export function Navbar() {
           <span>{config.companyName}</span>
         </Link>
 
-        {/* Zone 2 : 5 liens sobres sur une ligne */}
+        {/* Zone 2 : Liens sobres sur une ligne */}
         <nav
           aria-label="Navigation principale"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-[var(--brand-muted)]"
+          className="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-medium text-[var(--brand-muted)]"
         >
           {NAV_LINKS.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
+              end={item.to === '/'}
               className={({ isActive }) =>
                 `relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[var(--brand-heading)] ${
                   isActive ? 'text-[var(--brand-heading)] font-semibold' : ''
@@ -105,7 +107,6 @@ export function Navbar() {
         <div className="border-t border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-4 md:hidden">
           <nav aria-label="Menu mobile" className="flex flex-col gap-1">
             {[
-              { to: '/', label: 'Accueil' },
               ...NAV_LINKS,
               { to: '/sur-mesure', label: 'Commander sur mesure' },
               { to: '/rendez-vous', label: 'Prendre rendez-vous' },
@@ -114,6 +115,7 @@ export function Navbar() {
               <NavLink
                 key={item.to}
                 to={item.to}
+                end={item.to === '/'}
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
                   `flex min-h-[44px] items-center px-3 text-base font-medium transition-colors ${
