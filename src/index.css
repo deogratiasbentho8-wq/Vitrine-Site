@@ -1,13 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --brand-primary: #0b172a;
-  --brand-secondary: #15253f;
-  --brand-accent: #c6a25a;
-  --brand-surface: #faf8f4;
-  --brand-surface-alt: #f2eee6;
-  --brand-ink: #0f172a;
-  --brand-muted: #5b6472;
+  --brand-primary: #0b0b0c;
+  --brand-secondary: #1e1c1a;
+  --brand-accent: #c8a96a;
+  --brand-surface: #faf7f2;
+  --brand-surface-alt: #ede6da;
+  --brand-ink: #141312;
+  --brand-muted: #665f56;
+  --brand-terracotta: #8b4a2b;
   --font-display: "Cormorant Garamond", Georgia, serif;
   --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;

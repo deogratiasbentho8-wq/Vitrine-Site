@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { ProductCard } from '../components/ProductCard.tsx';
 import { SeoHead } from '../components/SeoHead.tsx';
 import { useStudio } from '../context/StudioContext.tsx';
@@ -11,60 +12,59 @@ export function Shop() {
 
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [promoOnly, setPromoOnly] = useState(false);
-  const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc'>('featured');
+  const [availabilityFilter, setAvailabilityFilter] = useState<'all' | 'disponible' | 'sur_commande'>('all');
 
   const productCategories = categories.filter((c) => c.type === 'product');
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const list = products.filter((p) => {
+    return products.filter((p) => {
       if (selectedCategory !== 'all' && p.categoryId !== selectedCategory) return false;
-      if (promoOnly && !(p.promoPrice && p.promoPrice < p.price)) return false;
+      if (availabilityFilter !== 'all' && p.availability !== availabilityFilter) return false;
       if (
         q &&
         !p.name.toLowerCase().includes(q) &&
         !p.shortDescription.toLowerCase().includes(q) &&
         !p.sku.toLowerCase().includes(q) &&
-        !p.categoryName.toLowerCase().includes(q)
+        !p.fabrics.join(' ').toLowerCase().includes(q)
       ) {
         return false;
       }
       return true;
     });
-
-    return [...list].sort((a, b) => {
-      const pa = a.promoPrice ?? a.price;
-      const pb = b.promoPrice ?? b.price;
-      if (sortBy === 'price-asc') return pa - pb;
-      if (sortBy === 'price-desc') return pb - pa;
-      return Number(b.featured) - Number(a.featured);
-    });
-  }, [products, search, selectedCategory, promoOnly, sortBy]);
+  }, [products, search, selectedCategory, availabilityFilter]);
 
   return (
     <>
       <SeoHead
         title="Boutique"
-        description={`Catalogue en ligne de ${config.companyName} : pièces éditées, tarifs et commande directe par WhatsApp.`}
+        description={`Boutique et créations sur commande ${config.companyName} : modèles Homme, Femme, Enfant et créations spéciales.`}
         canonicalPath="/boutique"
       />
 
       <section className="border-b border-black/8 bg-[var(--brand-surface)] py-14 lg:py-16">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl space-y-3">
-            <p className="text-xs font-medium uppercase tracking-[0.14em] text-[var(--brand-muted)]">
-              Boutique &amp; Éditions
-            </p>
-            <h1 className="font-display headline-balance text-4xl font-semibold text-[var(--brand-primary)] sm:text-5xl">
-              Catalogue des pièces disponibles
-            </h1>
-            <p className="text-base leading-relaxed text-[var(--brand-muted)]">
-              Ajoutez vos références au panier ou transmettez une demande immédiate sur WhatsApp depuis chaque fiche produit.
-            </p>
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="max-w-2xl space-y-3">
+              <p className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--brand-muted)]">
+                Boutique &amp; Éditions · {config.companyName}
+              </p>
+              <h1 className="font-display headline-balance text-4xl font-semibold text-[var(--brand-primary)] sm:text-5xl">
+                Créations &amp; commandes sur mesure
+              </h1>
+              <p className="text-base leading-relaxed text-[var(--brand-muted)]">
+                Les pièces disponibles à l’achat immédiat s’ajoutent directement au panier ; les modèles sur commande ou personnalisés se demandent sur devis ou via WhatsApp.
+              </p>
+            </div>
+
+            <Link
+              to="/sur-mesure"
+              className="inline-flex h-11 items-center bg-[var(--brand-primary)] px-6 text-xs font-medium text-[#FAF7F2] hover:bg-[var(--brand-secondary)] whitespace-nowrap shrink-0"
+            >
+              Demander une création sur mesure
+            </Link>
           </div>
 
-          {/* Barre de filtres et recherche */}
           <div className="mt-8 flex flex-col gap-4 border-t border-black/10 pt-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap items-center gap-1.5 bg-[var(--brand-surface-alt)] p-1.5">
               <button
@@ -101,33 +101,23 @@ export function Shop() {
                   type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Rechercher un produit, SKU..."
-                  aria-label="Rechercher dans le catalogue"
+                  placeholder="Rechercher modèle, tissu, SKU..."
+                  aria-label="Rechercher dans la boutique"
                   className="h-10 w-full border border-black/15 bg-white pl-9 pr-3 text-sm outline-none focus:border-[var(--brand-primary)]"
                 />
               </div>
 
-              <button
-                type="button"
-                onClick={() => setPromoOnly((prev) => !prev)}
-                className={`h-10 border px-3.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  promoOnly
-                    ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white'
-                    : 'border-black/15 bg-white text-[var(--brand-ink)] hover:border-black/30'
-                }`}
-              >
-                Promotions
-              </button>
-
               <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                aria-label="Trier les produits"
+                value={availabilityFilter}
+                onChange={(e) =>
+                  setAvailabilityFilter(e.target.value as typeof availabilityFilter)
+                }
+                aria-label="Filtrer par disponibilité"
                 className="h-10 border border-black/15 bg-white px-3 text-xs font-medium text-[var(--brand-ink)] outline-none focus:border-[var(--brand-primary)]"
               >
-                <option value="featured">Mise en avant</option>
-                <option value="price-asc">Prix croissant</option>
-                <option value="price-desc">Prix décroissant</option>
+                <option value="all">Toutes disponibilités</option>
+                <option value="disponible">Disponibles en boutique</option>
+                <option value="sur_commande">Sur commande / Sur mesure</option>
               </select>
             </div>
           </div>
@@ -135,23 +125,20 @@ export function Shop() {
       </section>
 
       <section className="bg-white py-14">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           {filteredProducts.length === 0 ? (
             <div className="border border-black/10 bg-[var(--brand-surface)] p-12 text-center space-y-3">
               <p className="font-display text-2xl text-[var(--brand-primary)]">
-                Aucun produit ne correspond à votre recherche
-              </p>
-              <p className="text-sm text-[var(--brand-muted)]">
-                Modifiez vos filtres ou réinitialisez la recherche pour afficher tout le catalogue.
+                Aucune création ne correspond à votre sélection
               </p>
               <button
                 type="button"
                 onClick={() => {
                   setSearch('');
                   setSelectedCategory('all');
-                  setPromoOnly(false);
+                  setAvailabilityFilter('all');
                 }}
-                className="inline-flex h-10 items-center bg-[var(--brand-primary)] px-4 text-xs font-medium text-white cursor-pointer"
+                className="inline-flex h-10 items-center bg-[var(--brand-primary)] px-4 text-xs font-medium text-[#FAF7F2] cursor-pointer"
               >
                 Réinitialiser les filtres
               </button>

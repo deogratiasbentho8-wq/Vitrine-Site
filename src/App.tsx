@@ -7,7 +7,10 @@ import { Navbar } from './components/Navbar.tsx';
 import { WhatsAppButton } from './components/WhatsAppButton.tsx';
 import { StudioProvider, useStudio } from './context/StudioContext.tsx';
 import { About } from './pages/About.tsx';
+import { Appointment } from './pages/Appointment.tsx';
+import { Collections } from './pages/Collections.tsx';
 import { Contact } from './pages/Contact.tsx';
+import { CustomOrder } from './pages/CustomOrder.tsx';
 import { Home } from './pages/Home.tsx';
 import { Portfolio } from './pages/Portfolio.tsx';
 import { ProductDetails } from './pages/ProductDetails.tsx';
@@ -29,7 +32,7 @@ function ToastBanner() {
   const toneClass =
     toast.tone === 'error'
       ? 'border-red-300 bg-red-50 text-red-900'
-      : 'border-[#0B172A]/20 bg-[#0B172A] text-white';
+      : 'border-[#C8A96A]/40 bg-[#0B0B0C] text-[#FAF7F2]';
 
   return (
     <div
@@ -61,11 +64,15 @@ function AppLayout() {
       <div className="flex-1">
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/collections" element={<Collections />} />
+          <Route path="/collections/:slug" element={<Collections />} />
           <Route path="/a-propos" element={<About />} />
           <Route path="/services" element={<Services />} />
           <Route path="/portfolio" element={<Portfolio />} />
           <Route path="/boutique" element={<Shop />} />
           <Route path="/boutique/:slug" element={<ProductDetails />} />
+          <Route path="/sur-mesure" element={<CustomOrder />} />
+          <Route path="/rendez-vous" element={<Appointment />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="*" element={<Navigate to="/" replace />} />

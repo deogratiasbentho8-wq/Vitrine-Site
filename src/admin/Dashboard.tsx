@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   Briefcase,
   ExternalLink,
+  Eye,
+  EyeOff,
   FolderKanban,
   LayoutDashboard,
   Lock,
@@ -40,17 +42,18 @@ export function AdminDashboard() {
   const [adminData, setAdminData] = useState<AdminStudioData | null>(null);
   const [loadingData, setLoadingData] = useState(false);
 
-  // Auth form states
+  // Auth states
   const [passcode, setPasscode] = useState('');
   const [confirmPasscode, setConfirmPasscode] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [authSubmitting, setAuthSubmitting] = useState(false);
 
-  // Quick add service / testimonial inline forms
+  // Services & real client reviews inline forms
   const [newServiceTitle, setNewServiceTitle] = useState('');
-  const [newServicePrice, setNewServicePrice] = useState('');
+  const [newServiceCategory, setNewServiceCategory] = useState('Atelier Haute Couture');
   const [newServiceSummary, setNewServiceSummary] = useState('');
   const [newTestAuthor, setNewTestAuthor] = useState('');
+  const [newTestOccasion, setNewTestOccasion] = useState('');
   const [newTestQuote, setNewTestQuote] = useState('');
 
   const loadAdminData = useCallback(async () => {
@@ -114,25 +117,25 @@ export function AdminDashboard() {
     return (
       <>
         <SeoHead
-          title="Administration"
-          description="Accès sécurisé à l’espace d’administration Premium Web Studio."
+          title="Administration BOB COUTURE"
+          description="Espace sécurisé d’administration de la maison BOB COUTURE."
           canonicalPath="/admin"
         />
-        <section className="flex min-h-[75vh] items-center justify-center bg-slate-50 px-4 py-16">
-          <div className="w-full max-w-md border border-slate-200 bg-white p-8 space-y-6">
+        <section className="flex min-h-[75vh] items-center justify-center bg-[var(--brand-surface)] px-4 py-16">
+          <div className="w-full max-w-md border border-black/10 bg-white p-8 space-y-6">
             <div className="space-y-2">
-              <div className="inline-flex h-10 w-10 items-center justify-center bg-[#0B172A] text-[#C6A25A]">
+              <div className="inline-flex h-10 w-10 items-center justify-center bg-[#0B0B0C] text-[#C8A96A]">
                 <Lock className="h-5 w-5" />
               </div>
               <h1 className="font-display text-3xl font-semibold text-slate-900">
                 {isUnclaimed
-                  ? 'Initialiser l’accès administrateur'
-                  : 'Espace administrateur'}
+                  ? 'Initialiser l’administration'
+                  : 'Administration BOB COUTURE'}
               </h1>
               <p className="text-sm leading-relaxed text-slate-600">
                 {isUnclaimed
-                  ? 'Aucun mot de passe n’est encore défini. Créez le mot de passe administrateur pour verrouiller l’édition du site et consulter les commandes.'
-                  : 'Connectez-vous avec votre mot de passe administrateur pour gérer les produits, réalisations, commandes et paramètres.'}
+                  ? 'Créez votre mot de passe administrateur pour gérer les créations, photos, demandes sur mesure, rendez-vous et coordonnées de l’atelier.'
+                  : 'Connectez-vous pour publier vos créations, importer des photos et suivre les demandes clients.'}
               </p>
             </div>
 
@@ -145,7 +148,9 @@ export function AdminDashboard() {
             <form onSubmit={handleAuthSubmit} className="space-y-4">
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-slate-700">
-                  {isUnclaimed ? 'Nouveau mot de passe (8 caractères min.)' : 'Mot de passe administrateur'}
+                  {isUnclaimed
+                    ? 'Nouveau mot de passe (8 caractères min.)'
+                    : 'Mot de passe administrateur'}
                 </label>
                 <input
                   type="password"
@@ -153,7 +158,7 @@ export function AdminDashboard() {
                   value={passcode}
                   onChange={(e) => setPasscode(e.target.value)}
                   autoComplete={isUnclaimed ? 'new-password' : 'current-password'}
-                  className="h-11 w-full border border-slate-200 px-3.5 text-sm outline-none focus:border-[#0B172A]"
+                  className="h-11 w-full border border-slate-200 px-3.5 text-sm outline-none focus:border-[#0B0B0C]"
                 />
               </div>
 
@@ -168,7 +173,7 @@ export function AdminDashboard() {
                     value={confirmPasscode}
                     onChange={(e) => setConfirmPasscode(e.target.value)}
                     autoComplete="new-password"
-                    className="h-11 w-full border border-slate-200 px-3.5 text-sm outline-none focus:border-[#0B172A]"
+                    className="h-11 w-full border border-slate-200 px-3.5 text-sm outline-none focus:border-[#0B0B0C]"
                   />
                 </div>
               )}
@@ -176,12 +181,12 @@ export function AdminDashboard() {
               <button
                 type="submit"
                 disabled={authSubmitting}
-                className="h-11 w-full bg-[#0B172A] text-sm font-medium text-white transition-colors hover:bg-[#15253F] disabled:opacity-60 cursor-pointer"
+                className="h-11 w-full bg-[#0B0B0C] text-sm font-medium text-[#FAF7F2] transition-colors hover:bg-[#1E1C1A] disabled:opacity-60 cursor-pointer"
               >
                 {authSubmitting
                   ? 'Vérification...'
                   : isUnclaimed
-                    ? 'Activer mon accès administrateur'
+                    ? 'Activer l’espace administrateur'
                     : 'Se connecter'}
               </button>
             </form>
@@ -197,13 +202,17 @@ export function AdminDashboard() {
     );
   }
 
-  const navItems: { id: AdminTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  const navItems: {
+    id: AdminTab;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }[] = [
     { id: 'overview', label: 'Tableau de bord', icon: LayoutDashboard },
-    { id: 'products', label: 'Produits', icon: Package },
-    { id: 'projects', label: 'Portfolio', icon: FolderKanban },
-    { id: 'services', label: 'Services & Avis', icon: Briefcase },
-    { id: 'orders', label: 'Commandes & Messages', icon: ShoppingCart },
-    { id: 'settings', label: 'Personnalisation', icon: Palette },
+    { id: 'products', label: 'Créations & Boutique', icon: Package },
+    { id: 'projects', label: 'Galerie & Portfolio', icon: FolderKanban },
+    { id: 'services', label: 'Services & Avis clients', icon: Briefcase },
+    { id: 'orders', label: 'Sur-mesure, RDV & Messages', icon: ShoppingCart },
+    { id: 'settings', label: 'Maison & Personnalisation', icon: Palette },
   ];
 
   const handleAddService = async (e: React.FormEvent) => {
@@ -212,15 +221,13 @@ export function AdminDashboard() {
     await databaseService.saveService(adminToken, {
       number: String((adminData?.services.length || 0) + 1).padStart(2, '0'),
       title: newServiceTitle.trim(),
-      category: 'Prestation sur mesure',
+      category: newServiceCategory.trim() || 'Atelier Haute Couture',
       summary: newServiceSummary.trim() || 'Prestation configurée depuis l’administration.',
       description: newServiceSummary.trim() || 'Prestation configurée depuis l’administration.',
-      deliverables: ['Étude préalable', 'Livrable dédié'],
-      priceLabel: newServicePrice.trim() || 'Sur devis',
+      deliverables: ['Étude stylistique', 'Prise de mesures', 'Finitions couture'],
       featured: true,
     });
     setNewServiceTitle('');
-    setNewServicePrice('');
     setNewServiceSummary('');
     await loadAdminData();
     showToast('Service ajouté.');
@@ -231,36 +238,35 @@ export function AdminDashboard() {
     if (!newTestAuthor.trim() || !newTestQuote.trim()) return;
     await databaseService.saveTestimonial(adminToken, {
       authorName: newTestAuthor.trim(),
-      authorRole: 'Client (Contenu ajouté)',
-      company: adminData?.config.companyName || 'Client',
+      authorRole: 'Client(e) BOB COUTURE',
+      occasion: newTestOccasion.trim(),
       quote: newTestQuote.trim(),
-      outcome: '',
-      isDemoNotice: false,
+      published: true,
     });
     setNewTestAuthor('');
+    setNewTestOccasion('');
     setNewTestQuote('');
     await loadAdminData();
-    showToast('Témoignage enregistré.');
+    showToast('Avis client publié.');
   };
 
   return (
     <>
       <SeoHead
-        title="Administration"
-        description="Console de gestion Premium Web Studio."
+        title="Administration BOB COUTURE"
+        description="Console de gestion BOB COUTURE."
         canonicalPath="/admin"
       />
 
       <div className="min-h-[82vh] bg-slate-50">
         <div className="mx-auto flex max-w-[1440px] flex-col lg:flex-row">
-          {/* Barre latérale */}
           <aside className="w-full shrink-0 border-b border-slate-200 bg-white lg:min-h-[82vh] lg:w-64 lg:border-r lg:border-b-0">
             <div className="border-b border-slate-100 px-5 py-4">
-              <div className="text-xs font-medium uppercase tracking-wider text-slate-400">
-                Administration
+              <div className="text-xs font-medium uppercase tracking-wider text-[#C8A96A]">
+                Atelier Admin
               </div>
               <div className="mt-0.5 font-display text-xl font-semibold text-slate-900 truncate">
-                {adminData?.config.companyName || 'Studio'}
+                {adminData?.config.companyName || 'BOB COUTURE'}
               </div>
             </div>
 
@@ -272,7 +278,7 @@ export function AdminDashboard() {
                   onClick={() => setTab(id)}
                   className={`flex items-center gap-2.5 px-3.5 py-2.5 text-left text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     tab === id
-                      ? 'bg-[#0B172A] text-white'
+                      ? 'bg-[#0B0B0C] text-[#FAF7F2]'
                       : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
@@ -301,7 +307,6 @@ export function AdminDashboard() {
             </div>
           </aside>
 
-          {/* Contenu principal */}
           <main className="flex-1 p-5 sm:p-8">
             {loadingData && !adminData ? (
               <div className="grid gap-4 sm:grid-cols-4">
@@ -316,11 +321,13 @@ export function AdminDashboard() {
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                       <div>
                         <h1 className="font-display text-3xl font-semibold text-slate-900">
-                          Tableau de bord
+                          Tableau de bord {adminData.config.companyName}
                         </h1>
                         <p className="text-xs text-slate-500">
-                          Modèle actif : {adminData.config.templateTier} · Stockage :{' '}
-                          {authStatus.backendMode === 'supabase' ? 'Supabase' : 'Serveur local sécurisé'}
+                          Stockage :{' '}
+                          {authStatus.backendMode === 'supabase'
+                            ? 'Supabase'
+                            : 'Serveur local sécurisé'}
                         </p>
                       </div>
                       <button
@@ -335,85 +342,81 @@ export function AdminDashboard() {
 
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                       <div className="border border-slate-200 bg-white p-5">
-                        <div className="text-xs text-slate-500">Produits au catalogue</div>
+                        <div className="text-xs text-slate-500">Créations au catalogue</div>
                         <div className="mt-2 font-display text-3xl font-semibold text-slate-900 tabular-nums">
                           {adminData.products.length}
                         </div>
                       </div>
                       <div className="border border-slate-200 bg-white p-5">
-                        <div className="text-xs text-slate-500">Projets portfolio</div>
+                        <div className="text-xs text-slate-500">Photos galerie &amp; portfolio</div>
                         <div className="mt-2 font-display text-3xl font-semibold text-slate-900 tabular-nums">
                           {adminData.projects.length}
                         </div>
                       </div>
                       <div className="border border-slate-200 bg-white p-5">
-                        <div className="text-xs text-slate-500">Commandes reçues</div>
+                        <div className="text-xs text-slate-500">Commandes &amp; Sur-mesure</div>
                         <div className="mt-2 font-display text-3xl font-semibold text-slate-900 tabular-nums">
-                          {adminData.orders.length}
+                          {adminData.orders.length + adminData.customOrders.length}
                         </div>
                       </div>
                       <div className="border border-slate-200 bg-white p-5">
-                        <div className="text-xs text-slate-500">Messages clients</div>
+                        <div className="text-xs text-slate-500">Rendez-vous &amp; Messages</div>
                         <div className="mt-2 font-display text-3xl font-semibold text-slate-900 tabular-nums">
-                          {adminData.messages.length}
+                          {adminData.appointments.length + adminData.messages.length}
                         </div>
                       </div>
                     </div>
 
                     <div className="grid gap-6 lg:grid-cols-2">
                       <div className="border border-slate-200 bg-white p-6 space-y-4">
-                        <div className="flex items-center justify-between">
-                          <h2 className="text-sm font-semibold text-slate-900">
-                            Actions rapides
-                          </h2>
-                        </div>
+                        <h2 className="text-sm font-semibold text-slate-900">Actions rapides</h2>
                         <div className="grid gap-3 sm:grid-cols-2">
                           <button
                             type="button"
                             onClick={() => setTab('products')}
-                            className="border border-slate-200 p-4 text-left hover:border-[#0B172A] cursor-pointer"
+                            className="border border-slate-200 p-4 text-left hover:border-[#0B0B0C] cursor-pointer"
                           >
                             <div className="text-xs font-semibold text-slate-900">
-                              Gérer le catalogue
+                              Ajouter une création
                             </div>
                             <div className="mt-1 text-xs text-slate-500">
-                              Ajouter ou modifier des produits et promotions
+                              Importer une photo, définir taille, tissu et prix ou sur devis
                             </div>
                           </button>
                           <button
                             type="button"
                             onClick={() => setTab('projects')}
-                            className="border border-slate-200 p-4 text-left hover:border-[#0B172A] cursor-pointer"
+                            className="border border-slate-200 p-4 text-left hover:border-[#0B0B0C] cursor-pointer"
                           >
                             <div className="text-xs font-semibold text-slate-900">
-                              Publier une réalisation
+                              Mettre à jour la galerie
                             </div>
                             <div className="mt-1 text-xs text-slate-500">
-                              Enrichir la galerie portfolio et études de cas
+                              Remplacer les visuels d’illustration par vos vraies photos
                             </div>
                           </button>
                           <button
                             type="button"
                             onClick={() => setTab('settings')}
-                            className="border border-slate-200 p-4 text-left hover:border-[#0B172A] cursor-pointer"
+                            className="border border-slate-200 p-4 text-left hover:border-[#0B0B0C] cursor-pointer"
                           >
                             <div className="text-xs font-semibold text-slate-900">
-                              Personnaliser pour un client
+                              Compléter les coordonnées
                             </div>
                             <div className="mt-1 text-xs text-slate-500">
-                              Changer couleurs, logo, WhatsApp ou modèle sectoriel
+                              WhatsApp, adresse de l’atelier, nom du créateur et réseaux sociaux
                             </div>
                           </button>
                           <button
                             type="button"
                             onClick={() => setTab('orders')}
-                            className="border border-slate-200 p-4 text-left hover:border-[#0B172A] cursor-pointer"
+                            className="border border-slate-200 p-4 text-left hover:border-[#0B0B0C] cursor-pointer"
                           >
                             <div className="text-xs font-semibold text-slate-900">
-                              Consulter les commandes
+                              Suivre sur-mesure &amp; RDV
                             </div>
                             <div className="mt-1 text-xs text-slate-500">
-                              Suivre les demandes WhatsApp et formulaires
+                              Consulter les demandes de confection et rendez-vous styliste
                             </div>
                           </button>
                         </div>
@@ -421,39 +424,33 @@ export function AdminDashboard() {
 
                       <div className="border border-slate-200 bg-white p-6 space-y-3">
                         <h2 className="text-sm font-semibold text-slate-900">
-                          Synthèse de la configuration active
+                          Synthèse de la maison
                         </h2>
                         <dl className="divide-y divide-slate-100 text-xs">
                           <div className="flex justify-between py-2.5">
-                            <dt className="text-slate-500">Entreprise</dt>
+                            <dt className="text-slate-500">Maison</dt>
                             <dd className="font-medium text-slate-900">
                               {adminData.config.companyName}
                             </dd>
                           </div>
                           <div className="flex justify-between py-2.5">
-                            <dt className="text-slate-500">WhatsApp configuré</dt>
-                            <dd className="font-mono-tabular text-slate-900">
-                              +{adminData.config.contact.whatsapp}
+                            <dt className="text-slate-500">Créateur / Styliste</dt>
+                            <dd className="text-slate-900">
+                              {adminData.config.founderName || 'Non renseigné'}
                             </dd>
                           </div>
                           <div className="flex justify-between py-2.5">
-                            <dt className="text-slate-500">E-mail de contact</dt>
-                            <dd className="text-slate-900">{adminData.config.contact.email}</dd>
+                            <dt className="text-slate-500">WhatsApp configuré</dt>
+                            <dd className="font-mono-tabular text-slate-900">
+                              {adminData.config.contact.whatsapp
+                                ? `+${adminData.config.contact.whatsapp}`
+                                : 'Non renseigné'}
+                            </dd>
                           </div>
                           <div className="flex justify-between py-2.5">
-                            <dt className="text-slate-500">Couleur principale / Accent</dt>
-                            <dd className="flex items-center gap-2 font-mono-tabular">
-                              <span
-                                className="inline-block h-3 w-3 border border-black/15"
-                                style={{ backgroundColor: adminData.config.theme.primaryColor }}
-                              />
-                              <span>{adminData.config.theme.primaryColor}</span>
-                              <span>/</span>
-                              <span
-                                className="inline-block h-3 w-3 border border-black/15"
-                                style={{ backgroundColor: adminData.config.theme.accentColor }}
-                              />
-                              <span>{adminData.config.theme.accentColor}</span>
+                            <dt className="text-slate-500">Avis clients publiés</dt>
+                            <dd className="font-mono-tabular text-slate-900">
+                              {adminData.testimonials.filter((t) => t.published).length}
                             </dd>
                           </div>
                         </dl>
@@ -482,10 +479,10 @@ export function AdminDashboard() {
 
                 {tab === 'services' && (
                   <div className="space-y-10">
-                    {/* Gestion Services */}
+                    {/* Prestations couture */}
                     <section className="space-y-4">
                       <h2 className="font-display text-2xl font-semibold text-slate-900">
-                        Prestations &amp; Services ({adminData.services.length})
+                        Services de l’atelier ({adminData.services.length})
                       </h2>
 
                       <div className="divide-y divide-slate-200 border border-slate-200 bg-white">
@@ -499,7 +496,7 @@ export function AdminDashboard() {
                                 {srv.number}. {srv.title}
                               </div>
                               <div className="text-xs text-slate-500">
-                                {srv.category} · {srv.priceLabel || 'Sur devis'}
+                                {srv.category} · {srv.summary}
                               </div>
                             </div>
                             <button
@@ -523,7 +520,7 @@ export function AdminDashboard() {
                         className="border border-slate-200 bg-white p-5 space-y-3"
                       >
                         <div className="text-xs font-semibold text-slate-900">
-                          Ajouter une prestation
+                          Ajouter un service couture
                         </div>
                         <div className="grid gap-3 sm:grid-cols-2">
                           <input
@@ -531,27 +528,27 @@ export function AdminDashboard() {
                             required
                             value={newServiceTitle}
                             onChange={(e) => setNewServiceTitle(e.target.value)}
-                            placeholder="Titre de la prestation *"
-                            className="h-10 border border-slate-200 px-3 text-sm outline-none focus:border-[#0B172A]"
+                            placeholder="Titre du service *"
+                            className="h-10 border border-slate-200 px-3 text-sm outline-none focus:border-[#0B0B0C]"
                           />
                           <input
                             type="text"
-                            value={newServicePrice}
-                            onChange={(e) => setNewServicePrice(e.target.value)}
-                            placeholder="Tarif indicatif (ex. À partir de 1 800 €)"
-                            className="h-10 border border-slate-200 px-3 text-sm outline-none focus:border-[#0B172A]"
+                            value={newServiceCategory}
+                            onChange={(e) => setNewServiceCategory(e.target.value)}
+                            placeholder="Catégorie (ex. Mariage & Dot)"
+                            className="h-10 border border-slate-200 px-3 text-sm outline-none focus:border-[#0B0B0C]"
                           />
                         </div>
                         <input
                           type="text"
                           value={newServiceSummary}
                           onChange={(e) => setNewServiceSummary(e.target.value)}
-                          placeholder="Résumé de l'accompagnement..."
-                          className="h-10 w-full border border-slate-200 px-3 text-sm outline-none focus:border-[#0B172A]"
+                          placeholder="Résumé du service..."
+                          className="h-10 w-full border border-slate-200 px-3 text-sm outline-none focus:border-[#0B0B0C]"
                         />
                         <button
                           type="submit"
-                          className="inline-flex h-9 items-center gap-1.5 bg-[#0B172A] px-4 text-xs font-medium text-white cursor-pointer"
+                          className="inline-flex h-9 items-center gap-1.5 bg-[#0B0B0C] px-4 text-xs font-medium text-[#FAF7F2] cursor-pointer"
                         >
                           <Plus className="h-3.5 w-3.5" />
                           <span>Ajouter le service</span>
@@ -559,72 +556,116 @@ export function AdminDashboard() {
                       </form>
                     </section>
 
-                    {/* Gestion Témoignages */}
+                    {/* Avis clients réels uniquement */}
                     <section className="space-y-4">
-                      <div className="flex items-center gap-2">
-                        <MessageSquareQuote className="h-5 w-5 text-[#C6A25A]" />
-                        <h2 className="font-display text-2xl font-semibold text-slate-900">
-                          Témoignages ({adminData.testimonials.length})
-                        </h2>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <MessageSquareQuote className="h-5 w-5 text-[#C8A96A]" />
+                          <h2 className="font-display text-2xl font-semibold text-slate-900">
+                            Avis clients ({adminData.testimonials.length})
+                          </h2>
+                        </div>
+                        <p className="mt-1 text-xs text-slate-500">
+                          Aucun avis fictif n’est généré. La section « Avis clients » n’apparaît sur la page d’accueil que lorsque vous publiez ici de véritables témoignages.
+                        </p>
                       </div>
 
-                      <div className="divide-y divide-slate-200 border border-slate-200 bg-white">
-                        {adminData.testimonials.map((t) => (
-                          <div
-                            key={t.id}
-                            className="flex items-start justify-between gap-4 p-4"
-                          >
-                            <div className="space-y-1">
-                              <div className="text-xs font-semibold text-slate-900">
-                                {t.authorName} · {t.company}
-                              </div>
-                              <p className="text-xs text-slate-600">{t.quote}</p>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                await databaseService.deleteTestimonial(adminToken, t.id);
-                                await loadAdminData();
-                                showToast('Témoignage supprimé.');
-                              }}
-                              aria-label="Supprimer le témoignage"
-                              className="p-2 text-slate-400 hover:text-red-700 cursor-pointer"
+                      {adminData.testimonials.length > 0 && (
+                        <div className="divide-y divide-slate-200 border border-slate-200 bg-white">
+                          {adminData.testimonials.map((t) => (
+                            <div
+                              key={t.id}
+                              className="flex items-start justify-between gap-4 p-4"
                             >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          </div>
-                        ))}
-                      </div>
+                              <div className="space-y-1">
+                                <div className="text-xs font-semibold text-slate-900">
+                                  {t.authorName}
+                                  {t.occasion ? ` · ${t.occasion}` : ''}
+                                </div>
+                                <p className="text-xs text-slate-600">{t.quote}</p>
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    await databaseService.saveTestimonial(adminToken, {
+                                      ...t,
+                                      published: !t.published,
+                                    });
+                                    await loadAdminData();
+                                    showToast(
+                                      !t.published ? 'Avis publié sur l’accueil.' : 'Avis masqué.'
+                                    );
+                                  }}
+                                  className={`inline-flex items-center gap-1 border px-2.5 py-1 text-xs font-medium cursor-pointer ${
+                                    t.published
+                                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                                      : 'border-slate-200 bg-slate-100 text-slate-600'
+                                  }`}
+                                >
+                                  {t.published ? (
+                                    <Eye className="h-3.5 w-3.5" />
+                                  ) : (
+                                    <EyeOff className="h-3.5 w-3.5" />
+                                  )}
+                                  <span>{t.published ? 'Publié' : 'Masqué'}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    await databaseService.deleteTestimonial(adminToken, t.id);
+                                    await loadAdminData();
+                                    showToast('Avis supprimé.');
+                                  }}
+                                  aria-label="Supprimer l’avis"
+                                  className="p-2 text-slate-400 hover:text-red-700 cursor-pointer"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
 
                       <form
                         onSubmit={handleAddTestimonial}
                         className="border border-slate-200 bg-white p-5 space-y-3"
                       >
                         <div className="text-xs font-semibold text-slate-900">
-                          Ajouter un témoignage client
+                          Publier un véritable avis client
                         </div>
-                        <input
-                          type="text"
-                          required
-                          value={newTestAuthor}
-                          onChange={(e) => setNewTestAuthor(e.target.value)}
-                          placeholder="Nom du client *"
-                          className="h-10 w-full border border-slate-200 px-3 text-sm outline-none focus:border-[#0B172A]"
-                        />
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <input
+                            type="text"
+                            required
+                            value={newTestAuthor}
+                            onChange={(e) => setNewTestAuthor(e.target.value)}
+                            placeholder="Nom du client *"
+                            className="h-10 border border-slate-200 px-3 text-sm outline-none focus:border-[#0B0B0C]"
+                          />
+                          <input
+                            type="text"
+                            value={newTestOccasion}
+                            onChange={(e) => setNewTestOccasion(e.target.value)}
+                            placeholder="Création / Occasion (ex. Tenue de mariage)"
+                            className="h-10 border border-slate-200 px-3 text-sm outline-none focus:border-[#0B0B0C]"
+                          />
+                        </div>
                         <textarea
                           rows={2}
                           required
                           value={newTestQuote}
                           onChange={(e) => setNewTestQuote(e.target.value)}
-                          placeholder="Citation du client..."
-                          className="w-full border border-slate-200 p-3 text-sm outline-none focus:border-[#0B172A]"
+                          placeholder="Témoignage authentique du client..."
+                          className="w-full border border-slate-200 p-3 text-sm outline-none focus:border-[#0B0B0C]"
                         />
                         <button
                           type="submit"
-                          className="inline-flex h-9 items-center gap-1.5 bg-[#0B172A] px-4 text-xs font-medium text-white cursor-pointer"
+                          className="inline-flex h-9 items-center gap-1.5 bg-[#0B0B0C] px-4 text-xs font-medium text-[#FAF7F2] cursor-pointer"
                         >
                           <Plus className="h-3.5 w-3.5" />
-                          <span>Publier le témoignage</span>
+                          <span>Publier l’avis client</span>
                         </button>
                       </form>
                     </section>
@@ -635,6 +676,8 @@ export function AdminDashboard() {
                   <AdminOrders
                     token={adminToken}
                     orders={adminData.orders}
+                    customOrders={adminData.customOrders}
+                    appointments={adminData.appointments}
                     messages={adminData.messages}
                     onChanged={loadAdminData}
                   />

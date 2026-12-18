@@ -33,9 +33,9 @@ export function WhatsAppButton({
         target="_blank"
         rel="noopener noreferrer"
         aria-label={label}
-        className="fixed right-4 bottom-4 z-30 inline-flex h-11 items-center gap-2 border border-white/20 bg-[var(--brand-primary)] px-4 text-xs font-medium text-white shadow-lg transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[var(--brand-secondary)] whitespace-nowrap"
+        className="fixed right-4 bottom-4 z-30 inline-flex h-11 items-center gap-2 border border-[#C8A96A]/45 bg-[#0B0B0C] px-4 text-xs font-medium text-[#FAF7F2] shadow-lg transition-transform duration-150 hover:-translate-y-0.5 hover:bg-[#1E1C1A] whitespace-nowrap"
       >
-        <MessageCircle className="h-4 w-4 text-[var(--brand-accent)]" />
+        <MessageCircle className="h-4 w-4 text-[#C8A96A]" />
         <span>WhatsApp</span>
       </a>
     );

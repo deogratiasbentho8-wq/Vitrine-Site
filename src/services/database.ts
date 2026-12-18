@@ -2,9 +2,11 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { INITIAL_DEMO_DATA } from '../config/siteConfig.ts';
 import type {
   AdminStudioData,
+  AppointmentRequest,
   AuthStatusResponse,
   CategoryItem,
   ContactMessage,
+  CustomCreationRequest,
   OrderRequest,
   OrderStatus,
   PortfolioProject,
@@ -75,9 +77,9 @@ export const databaseService = {
           sb.from('site_configs').select('data').limit(1).maybeSingle(),
           sb.from('categories').select('*'),
           sb.from('services').select('*').order('number'),
-          sb.from('products').select('*'),
-          sb.from('portfolio_projects').select('*'),
-          sb.from('testimonials').select('*'),
+          sb.from('products').select('*').eq('published', true),
+          sb.from('portfolio_projects').select('*').eq('published', true),
+          sb.from('testimonials').select('*').eq('published', true),
         ]);
         if (cfgRes.data?.data) {
           return {
@@ -86,11 +88,11 @@ export const databaseService = {
             services: (srvRes.data as ServiceItem[]) || INITIAL_DEMO_DATA.services,
             products: (prodRes.data as ProductItem[]) || INITIAL_DEMO_DATA.products,
             projects: (projRes.data as PortfolioProject[]) || INITIAL_DEMO_DATA.projects,
-            testimonials: (testRes.data as TestimonialItem[]) || INITIAL_DEMO_DATA.testimonials,
+            testimonials: (testRes.data as TestimonialItem[]) || [],
           };
         }
       } catch {
-        // Fallback transparent vers l'API Express locale si la base Supabase n'est pas encore migrée
+        // Fallback transparent vers l'API Express locale
       }
     }
     return apiRequest<PublicStudioData>('/api/public-data');
@@ -102,11 +104,47 @@ export const databaseService = {
     customerEmail?: string;
     deliveryAddress?: string;
     notes?: string;
-    items: { productId: string; productName: string; quantity: number; unitPrice: number }[];
+    items: {
+      productId: string;
+      productName: string;
+      quantity: number;
+      unitPrice: number;
+      selectedSize?: string;
+      selectedColor?: string;
+    }[];
     currency: string;
     source: 'whatsapp' | 'devis' | 'boutique';
   }): Promise<{ orderNumber: string; createdAt: string }> {
     return apiRequest<{ orderNumber: string; createdAt: string }>('/api/orders', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
+
+  async createCustomCreationRequest(input: {
+    customerName: string;
+    customerPhone: string;
+    garmentCategory: string;
+    eventType: string;
+    measurements?: string;
+    description: string;
+    desiredDate?: string;
+    referenceImageUrl?: string;
+  }): Promise<{ referenceNumber: string; createdAt: string }> {
+    return apiRequest<{ referenceNumber: string; createdAt: string }>('/api/custom-orders', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
+
+  async createAppointmentRequest(input: {
+    customerName: string;
+    customerPhone: string;
+    preferredDate: string;
+    serviceType: string;
+    notes?: string;
+  }): Promise<{ referenceNumber: string; createdAt: string }> {
+    return apiRequest<{ referenceNumber: string; createdAt: string }>('/api/appointments', {
       method: 'POST',
       body: JSON.stringify(input),
     });
@@ -160,7 +198,10 @@ export const databaseService = {
     );
   },
 
-  async saveProduct(token: string, product: Omit<ProductItem, 'id'> & { id?: string }): Promise<ProductItem> {
+  async saveProduct(
+    token: string,
+    product: Omit<ProductItem, 'id'> & { id?: string }
+  ): Promise<ProductItem> {
     if (product.id) {
       return apiRequest<ProductItem>(
         `/api/admin/products/${encodeURIComponent(product.id)}`,
@@ -201,7 +242,10 @@ export const databaseService = {
     await apiRequest(`/api/admin/projects/${encodeURIComponent(id)}`, { method: 'DELETE' }, token);
   },
 
-  async saveService(token: string, service: Omit<ServiceItem, 'id'> & { id?: string }): Promise<ServiceItem> {
+  async saveService(
+    token: string,
+    service: Omit<ServiceItem, 'id'> & { id?: string }
+  ): Promise<ServiceItem> {
     if (service.id) {
       return apiRequest<ServiceItem>(
         `/api/admin/services/${encodeURIComponent(service.id)}`,
@@ -251,12 +295,40 @@ export const databaseService = {
   },
 
   async deleteTestimonial(token: string, id: string): Promise<void> {
-    await apiRequest(`/api/admin/testimonials/${encodeURIComponent(id)}`, { method: 'DELETE' }, token);
+    await apiRequest(
+      `/api/admin/testimonials/${encodeURIComponent(id)}`,
+      { method: 'DELETE' },
+      token
+    );
   },
 
   async updateOrderStatus(token: string, id: string, status: OrderStatus): Promise<OrderRequest> {
     return apiRequest<OrderRequest>(
       `/api/admin/orders/${encodeURIComponent(id)}`,
+      { method: 'PATCH', body: JSON.stringify({ status }) },
+      token
+    );
+  },
+
+  async updateCustomOrderStatus(
+    token: string,
+    id: string,
+    status: OrderStatus
+  ): Promise<CustomCreationRequest> {
+    return apiRequest<CustomCreationRequest>(
+      `/api/admin/custom-orders/${encodeURIComponent(id)}`,
+      { method: 'PATCH', body: JSON.stringify({ status }) },
+      token
+    );
+  },
+
+  async updateAppointmentStatus(
+    token: string,
+    id: string,
+    status: AppointmentRequest['status']
+  ): Promise<AppointmentRequest> {
+    return apiRequest<AppointmentRequest>(
+      `/api/admin/appointments/${encodeURIComponent(id)}`,
       { method: 'PATCH', body: JSON.stringify({ status }) },
       token
     );

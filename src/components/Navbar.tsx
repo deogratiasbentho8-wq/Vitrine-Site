@@ -4,11 +4,11 @@ import { Link, NavLink } from 'react-router-dom';
 import { useStudio } from '../context/StudioContext.tsx';
 
 const NAV_LINKS = [
-  { to: '/a-propos', label: 'À propos' },
-  { to: '/services', label: 'Services' },
-  { to: '/portfolio', label: 'Portfolio' },
+  { to: '/collections', label: 'Collections' },
   { to: '/boutique', label: 'Boutique' },
-  { to: '/contact', label: 'Contact' },
+  { to: '/services', label: 'Services' },
+  { to: '/portfolio', label: 'Galerie' },
+  { to: '/a-propos', label: 'La Maison' },
 ];
 
 export function Navbar() {
@@ -21,17 +21,17 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-black/8 bg-[var(--brand-surface)]/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
-        {/* Zone 1 : Marque sur une ligne */}
+      <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
+        {/* Zone 1 : Wordmark BOB COUTURE */}
         <Link
           to="/"
           onClick={() => setMobileOpen(false)}
-          className="font-display text-2xl font-semibold tracking-tight text-[var(--brand-primary)] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--brand-accent)]"
+          className="font-display text-2xl font-semibold tracking-[0.06em] text-[var(--brand-primary)] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--brand-accent)]"
         >
           {config.companyName}
         </Link>
 
-        {/* Zone 2 : Navigation textuelle épurée */}
+        {/* Zone 2 : 5 liens sobres sur une ligne */}
         <nav
           aria-label="Navigation principale"
           className="hidden md:flex items-center gap-7 text-sm font-medium text-[var(--brand-muted)]"
@@ -61,26 +61,24 @@ export function Navbar() {
           ))}
         </nav>
 
-        {/* Zone 3 : Action principale + panier */}
+        {/* Zone 3 : Panier & Prise de rendez-vous */}
         <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
             onClick={() => setIsCartOpen(true)}
             aria-label={`Ouvrir le panier (${cartCount} article${cartCount > 1 ? 's' : ''})`}
-            className="relative inline-flex h-10 items-center gap-2 border border-black/12 bg-white/70 px-3.5 text-sm font-medium text-[var(--brand-primary)] transition-colors duration-150 hover:border-[var(--brand-primary)] whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex h-10 items-center gap-2 border border-black/12 bg-white/80 px-3.5 text-xs font-medium text-[var(--brand-primary)] transition-colors hover:border-[var(--brand-primary)] whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <ShoppingBag className="h-4 w-4" strokeWidth={1.75} />
+            <ShoppingBag className="h-4 w-4" strokeWidth={1.6} />
             <span className="hidden sm:inline">Panier</span>
-            <span className="font-mono-tabular text-xs font-medium text-[var(--brand-accent)]">
-              ({cartCount})
-            </span>
+            <span className="font-mono-tabular text-[var(--brand-accent)]">({cartCount})</span>
           </button>
 
           <Link
-            to="/admin"
-            className="hidden sm:inline-flex h-10 items-center bg-[var(--brand-primary)] px-4 text-xs font-medium tracking-wide text-white transition-colors duration-150 hover:bg-[var(--brand-secondary)] whitespace-nowrap shrink-0"
+            to="/rendez-vous"
+            className="hidden sm:inline-flex h-10 items-center bg-[var(--brand-primary)] px-4 text-xs font-medium tracking-wide text-[#FAF7F2] transition-colors hover:bg-[var(--brand-secondary)] whitespace-nowrap shrink-0"
           >
-            Espace Admin
+            Rendez-vous
           </Link>
 
           <button
@@ -99,14 +97,13 @@ export function Navbar() {
       {mobileOpen && (
         <div className="border-t border-black/8 bg-[var(--brand-surface)] px-4 py-4 md:hidden">
           <nav aria-label="Menu mobile" className="flex flex-col gap-1">
-            <NavLink
-              to="/"
-              onClick={() => setMobileOpen(false)}
-              className="flex min-h-[44px] items-center px-3 text-base font-medium text-[var(--brand-primary)] hover:bg-black/4"
-            >
-              Accueil
-            </NavLink>
-            {NAV_LINKS.map((item) => (
+            {[
+              { to: '/', label: 'Accueil' },
+              ...NAV_LINKS,
+              { to: '/sur-mesure', label: 'Commander sur mesure' },
+              { to: '/rendez-vous', label: 'Prendre rendez-vous' },
+              { to: '/contact', label: 'Contact' },
+            ].map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
@@ -126,9 +123,9 @@ export function Navbar() {
               <Link
                 to="/admin"
                 onClick={() => setMobileOpen(false)}
-                className="flex min-h-[44px] items-center justify-center bg-[var(--brand-primary)] px-4 text-sm font-medium text-white"
+                className="flex min-h-[44px] items-center justify-center bg-[var(--brand-primary)] px-4 text-sm font-medium text-[#FAF7F2]"
               >
-                Accéder à l’espace administrateur
+                Espace Administrateur
               </Link>
             </div>
           </nav>

@@ -8,11 +8,16 @@ import { fileURLToPath } from 'url';
 import { INITIAL_DEMO_DATA } from './src/config/siteConfig.ts';
 import type {
   AdminStudioData,
+  AppointmentRequest,
   CategoryItem,
+  CollectionSlug,
   ContactMessage,
+  CustomCreationRequest,
+  GalleryFilter,
   OrderRequest,
   OrderStatus,
   PortfolioProject,
+  ProductAvailability,
   ProductItem,
   ServiceItem,
   SiteConfig,
@@ -40,7 +45,7 @@ const DATA_DIR = path.resolve(__dirname, 'data');
 const STORE_PATH = path.resolve(DATA_DIR, 'studio-store.json');
 
 const SESSION_SECRET = process.env.SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
-const SESSION_TTL_MS = 1000 * 60 * 60 * 12; // 12 heures
+const SESSION_TTL_MS = 1000 * 60 * 60 * 12;
 
 interface PersistedStore extends AdminStudioData {
   adminCredentialHash: string | null;
@@ -55,6 +60,8 @@ function createInitialStore(): PersistedStore {
     projects: structuredClone(INITIAL_DEMO_DATA.projects),
     testimonials: structuredClone(INITIAL_DEMO_DATA.testimonials),
     orders: [],
+    customOrders: [],
+    appointments: [],
     messages: [],
     adminCredentialHash: null,
   };
@@ -72,12 +79,23 @@ function ensureStore(): PersistedStore {
   try {
     const raw = fs.readFileSync(STORE_PATH, 'utf8');
     const parsed = JSON.parse(raw) as Partial<PersistedStore>;
+    // Upgrade legacy template store automatically while preserving admin credential hash
+    if (parsed.config?.id !== 'bob-couture') {
+      const upgraded = createInitialStore();
+      upgraded.adminCredentialHash =
+        typeof parsed.adminCredentialHash === 'string' ? parsed.adminCredentialHash : null;
+      fs.writeFileSync(STORE_PATH, JSON.stringify(upgraded, null, 2), 'utf8');
+      return upgraded;
+    }
     return {
       ...createInitialStore(),
       ...parsed,
       orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+      customOrders: Array.isArray(parsed.customOrders) ? parsed.customOrders : [],
+      appointments: Array.isArray(parsed.appointments) ? parsed.appointments : [],
       messages: Array.isArray(parsed.messages) ? parsed.messages : [],
-      adminCredentialHash: typeof parsed.adminCredentialHash === 'string' ? parsed.adminCredentialHash : null,
+      adminCredentialHash:
+        typeof parsed.adminCredentialHash === 'string' ? parsed.adminCredentialHash : null,
     };
   } catch {
     const fallback = createInitialStore();
@@ -203,6 +221,11 @@ function cleanText(value: unknown, maxLen = 400): string {
   return value.trim().slice(0, maxLen);
 }
 
+function cleanStringArray(value: unknown, maxItemLen = 60): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.map((v) => cleanText(v, maxItemLen)).filter(Boolean);
+}
+
 function slugify(value: string): string {
   return value
     .toLowerCase()
@@ -218,16 +241,23 @@ function publicView() {
     config: store.config,
     categories: store.categories,
     services: store.services,
-    products: store.products,
-    projects: store.projects,
-    testimonials: store.testimonials,
+    products: store.products.filter((p) => p.published !== false),
+    projects: store.projects.filter((p) => p.published !== false),
+    testimonials: store.testimonials.filter((t) => t.published !== false),
   };
 }
 
 function adminView(): AdminStudioData {
   return {
-    ...publicView(),
+    config: store.config,
+    categories: store.categories,
+    services: store.services,
+    products: store.products,
+    projects: store.projects,
+    testimonials: store.testimonials,
     orders: store.orders,
+    customOrders: store.customOrders,
+    appointments: store.appointments,
     messages: store.messages,
   };
 }
@@ -235,10 +265,10 @@ function adminView(): AdminStudioData {
 async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
-  app.use(express.json({ limit: '2mb' }));
+  app.use(express.json({ limit: '8mb' }));
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, service: 'premium-web-studio' });
+    res.json({ ok: true, service: 'bob-couture' });
   });
 
   app.get('/api/public-data', (_req, res) => {
@@ -316,13 +346,15 @@ async function startServer() {
         const catalogMatch = store.products.find((p) => p.id === productId);
         const quantity = Math.max(1, Math.min(99, Number(item.quantity) || 1));
         const unitPrice = catalogMatch
-          ? catalogMatch.promoPrice ?? catalogMatch.price
+          ? catalogMatch.promoPrice ?? catalogMatch.price ?? 0
           : Math.max(0, Number(item.unitPrice) || 0);
         return {
           productId,
           productName: catalogMatch ? catalogMatch.name : cleanText(item.productName, 140),
           quantity,
           unitPrice,
+          selectedSize: cleanText(item.selectedSize, 40) || undefined,
+          selectedColor: cleanText(item.selectedColor, 60) || undefined,
         };
       })
       .filter((i: { productName: string }) => i.productName.length > 0);
@@ -337,7 +369,7 @@ async function startServer() {
       0
     );
     const now = new Date().toISOString();
-    const orderNumber = `CMD-${new Date().getFullYear()}-${String(store.orders.length + 101).padStart(4, '0')}`;
+    const orderNumber = `BC-CMD-${String(store.orders.length + 101).padStart(4, '0')}`;
 
     const newOrder: OrderRequest = {
       id: `ord-${crypto.randomUUID()}`,
@@ -351,13 +383,83 @@ async function startServer() {
       notes: notes || undefined,
       items,
       totalAmount,
-      currency: cleanText(req.body?.currency, 8) || store.products[0]?.currency || '€',
+      currency: cleanText(req.body?.currency, 10) || store.products[0]?.currency || 'FCFA',
       source,
     };
 
     store.orders.unshift(newOrder);
     persistStore();
     res.status(201).json({ orderNumber: newOrder.orderNumber, createdAt: newOrder.createdAt });
+  });
+
+  app.post('/api/custom-orders', (req, res) => {
+    const customerName = cleanText(req.body?.customerName, 120);
+    const customerPhone = cleanText(req.body?.customerPhone, 40);
+    const garmentCategory = cleanText(req.body?.garmentCategory, 80);
+    const eventType = cleanText(req.body?.eventType, 80);
+    const measurements = cleanText(req.body?.measurements, 400);
+    const description = cleanText(req.body?.description, 2000);
+    const desiredDate = cleanText(req.body?.desiredDate, 60);
+    const referenceImageUrl = sanitizeSafeUrl(req.body?.referenceImageUrl, '');
+
+    if (!customerName || !customerPhone || !garmentCategory || !eventType || !description) {
+      res.status(400).json({
+        error: 'Veuillez renseigner votre nom, téléphone, catégorie, type d’événement et description.',
+      });
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const referenceNumber = `BC-SUR-${String(store.customOrders.length + 101).padStart(4, '0')}`;
+    const created: CustomCreationRequest = {
+      id: `cus-${crypto.randomUUID()}`,
+      referenceNumber,
+      createdAt: now,
+      status: 'nouvelle',
+      customerName,
+      customerPhone,
+      garmentCategory,
+      eventType,
+      measurements: measurements || undefined,
+      description,
+      desiredDate: desiredDate || undefined,
+      referenceImageUrl: referenceImageUrl || undefined,
+    };
+    store.customOrders.unshift(created);
+    persistStore();
+    res.status(201).json({ referenceNumber: created.referenceNumber, createdAt: created.createdAt });
+  });
+
+  app.post('/api/appointments', (req, res) => {
+    const customerName = cleanText(req.body?.customerName, 120);
+    const customerPhone = cleanText(req.body?.customerPhone, 40);
+    const preferredDate = cleanText(req.body?.preferredDate, 80);
+    const serviceType = cleanText(req.body?.serviceType, 120);
+    const notes = cleanText(req.body?.notes, 1000);
+
+    if (!customerName || !customerPhone || !preferredDate || !serviceType) {
+      res.status(400).json({
+        error: 'Nom, téléphone, date souhaitée et type de prestation sont requis.',
+      });
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const referenceNumber = `BC-RDV-${String(store.appointments.length + 101).padStart(4, '0')}`;
+    const created: AppointmentRequest = {
+      id: `rdv-${crypto.randomUUID()}`,
+      referenceNumber,
+      createdAt: now,
+      status: 'en_attente',
+      customerName,
+      customerPhone,
+      preferredDate,
+      serviceType,
+      notes: notes || undefined,
+    };
+    store.appointments.unshift(created);
+    persistStore();
+    res.status(201).json({ referenceNumber: created.referenceNumber, createdAt: created.createdAt });
   });
 
   app.post('/api/contact', (req, res) => {
@@ -368,7 +470,9 @@ async function startServer() {
     const message = cleanText(req.body?.message, 2000);
 
     if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !subject || !message) {
-      res.status(400).json({ error: 'Veuillez renseigner un nom, un e-mail valide, un objet et un message.' });
+      res.status(400).json({
+        error: 'Veuillez renseigner un nom, un e-mail valide, un objet et un message.',
+      });
       return;
     }
 
@@ -395,26 +499,35 @@ async function startServer() {
   app.put('/api/admin/config', requireAdmin, (req, res) => {
     const incoming = req.body as Partial<SiteConfig>;
     if (!incoming || typeof incoming.companyName !== 'string' || !incoming.companyName.trim()) {
-      res.status(400).json({ error: 'Le nom de l’entreprise est requis.' });
+      res.status(400).json({ error: 'Le nom de la maison est requis.' });
       return;
     }
     const merged: SiteConfig = {
       ...store.config,
       ...incoming,
       companyName: cleanText(incoming.companyName, 120),
-      sector: cleanText(incoming.sector ?? store.config.sector, 120),
+      founderName: cleanText(incoming.founderName ?? store.config.founderName, 120),
+      sector: cleanText(incoming.sector ?? store.config.sector, 160),
       slogan: cleanText(incoming.slogan ?? store.config.slogan, 200),
-      description: cleanText(incoming.description ?? store.config.description, 800),
-      heroKicker: cleanText(incoming.heroKicker ?? store.config.heroKicker, 140),
+      description: cleanText(incoming.description ?? store.config.description, 1000),
+      heroKicker: cleanText(incoming.heroKicker ?? store.config.heroKicker, 160),
       heroTitle: cleanText(incoming.heroTitle ?? store.config.heroTitle, 200),
       heroDescription: cleanText(incoming.heroDescription ?? store.config.heroDescription, 600),
-      heroPrimaryCta: cleanText(incoming.heroPrimaryCta ?? store.config.heroPrimaryCta, 60),
+      heroPrimaryCta: cleanText(incoming.heroPrimaryCta ?? store.config.heroPrimaryCta, 80),
+      heroSecondaryCta: cleanText(incoming.heroSecondaryCta ?? store.config.heroSecondaryCta, 80),
+      houseIntroTitle: cleanText(incoming.houseIntroTitle ?? store.config.houseIntroTitle, 200),
+      houseIntroText: cleanText(incoming.houseIntroText ?? store.config.houseIntroText, 1000),
       logoUrl: sanitizeSafeUrl(incoming.logoUrl, store.config.logoUrl),
       heroImageUrl: sanitizeSafeUrl(incoming.heroImageUrl, store.config.heroImageUrl),
       aboutImageUrl: sanitizeSafeUrl(incoming.aboutImageUrl, store.config.aboutImageUrl),
-      aboutHistory: cleanText(incoming.aboutHistory ?? store.config.aboutHistory, 1000),
-      aboutMission: cleanText(incoming.aboutMission ?? store.config.aboutMission, 800),
-      aboutVision: cleanText(incoming.aboutVision ?? store.config.aboutVision, 800),
+      aboutHistory: cleanText(incoming.aboutHistory ?? store.config.aboutHistory, 1500),
+      aboutVision: cleanText(incoming.aboutVision ?? store.config.aboutVision, 1000),
+      aboutApproach: cleanText(incoming.aboutApproach ?? store.config.aboutApproach, 1000),
+      aboutCraftsmanship: cleanText(incoming.aboutCraftsmanship ?? store.config.aboutCraftsmanship, 1000),
+      aboutAfricanCommitment: cleanText(
+        incoming.aboutAfricanCommitment ?? store.config.aboutAfricanCommitment,
+        1000
+      ),
       theme: {
         ...store.config.theme,
         ...(incoming.theme || {}),
@@ -422,12 +535,19 @@ async function startServer() {
       contact: {
         ...store.config.contact,
         ...(incoming.contact || {}),
+        email: cleanText(incoming.contact?.email ?? store.config.contact.email, 160),
+        phone: cleanText(incoming.contact?.phone ?? store.config.contact.phone, 50),
+        whatsapp: cleanText(incoming.contact?.whatsapp ?? store.config.contact.whatsapp, 40),
+        address: cleanText(incoming.contact?.address ?? store.config.contact.address, 240),
+        city: cleanText(incoming.contact?.city ?? store.config.contact.city, 120),
+        country: cleanText(incoming.contact?.country ?? store.config.contact.country, 120),
+        hours: cleanText(incoming.contact?.hours ?? store.config.contact.hours, 180),
         socialLinks: {
           ...store.config.contact.socialLinks,
           ...(incoming.contact?.socialLinks || {}),
           instagram: sanitizeSafeUrl(incoming.contact?.socialLinks?.instagram, ''),
-          linkedin: sanitizeSafeUrl(incoming.contact?.socialLinks?.linkedin, ''),
           facebook: sanitizeSafeUrl(incoming.contact?.socialLinks?.facebook, ''),
+          tiktok: sanitizeSafeUrl(incoming.contact?.socialLinks?.tiktok, ''),
           pinterest: sanitizeSafeUrl(incoming.contact?.socialLinks?.pinterest, ''),
           website: sanitizeSafeUrl(incoming.contact?.socialLinks?.website, ''),
         },
@@ -442,29 +562,43 @@ async function startServer() {
   app.post('/api/admin/products', requireAdmin, (req, res) => {
     const b = req.body as Partial<ProductItem>;
     const name = cleanText(b.name, 160);
-    if (!name || typeof b.price !== 'number' || b.price < 0) {
-      res.status(400).json({ error: 'Nom et prix valide requis.' });
+    if (!name) {
+      res.status(400).json({ error: 'Le nom de la création est requis.' });
       return;
     }
+    const collection: CollectionSlug =
+      b.collection === 'homme' || b.collection === 'femme' || b.collection === 'enfant' || b.collection === 'special'
+        ? b.collection
+        : 'femme';
+    const availability: ProductAvailability =
+      b.availability === 'disponible' || b.availability === 'indisponible' ? b.availability : 'sur_commande';
     const category = store.categories.find((c) => c.id === b.categoryId) || store.categories.find((c) => c.type === 'product');
+    const numericPrice = b.price !== null && b.price !== undefined && Number(b.price) >= 0 ? Number(b.price) : null;
     const created: ProductItem = {
       id: `prod-${crypto.randomUUID().slice(0, 8)}`,
-      slug: slugify(b.slug || name) || `produit-${Date.now()}`,
-      sku: cleanText(b.sku, 40) || `SKU-${Date.now().toString().slice(-4)}`,
+      slug: slugify(b.slug || name) || `creation-${Date.now()}`,
+      sku: cleanText(b.sku, 40) || `BC-${Date.now().toString().slice(-4)}`,
       name,
-      categoryId: category?.id || 'cat-mobilier',
-      categoryName: category?.name || cleanText(b.categoryName, 80) || 'Mobilier',
-      price: Number(b.price),
-      promoPrice: b.promoPrice !== null && b.promoPrice !== undefined && Number(b.promoPrice) > 0 ? Number(b.promoPrice) : null,
-      currency: cleanText(b.currency, 8) || '€',
+      collection,
+      categoryId: category?.id || 'cat-femme',
+      categoryName: category?.name || cleanText(b.categoryName, 80) || 'Femme',
+      price: numericPrice,
+      promoPrice:
+        b.promoPrice !== null && b.promoPrice !== undefined && Number(b.promoPrice) > 0
+          ? Number(b.promoPrice)
+          : null,
+      currency: cleanText(b.currency, 10) || 'FCFA',
+      availability,
       stock: Math.max(0, Number(b.stock) || 0),
+      sizes: cleanStringArray(b.sizes, 30),
+      colors: cleanStringArray(b.colors, 50),
+      fabrics: cleanStringArray(b.fabrics, 60),
+      customizable: b.customizable !== false,
+      published: b.published !== false,
       shortDescription: cleanText(b.shortDescription, 280),
       description: cleanText(b.description, 2000),
-      materials: cleanText(b.materials, 240),
-      dimensions: cleanText(b.dimensions, 160),
       imageUrl: sanitizeSafeUrl(b.imageUrl, INITIAL_DEMO_DATA.products[0].imageUrl),
       featured: Boolean(b.featured),
-      inStock: b.inStock !== false,
     };
     store.products.unshift(created);
     persistStore();
@@ -474,7 +608,7 @@ async function startServer() {
   app.put('/api/admin/products/:id', requireAdmin, (req, res) => {
     const idx = store.products.findIndex((p) => p.id === req.params.id);
     if (idx === -1) {
-      res.status(404).json({ error: 'Produit introuvable.' });
+      res.status(404).json({ error: 'Création introuvable.' });
       return;
     }
     const existing = store.products[idx];
@@ -489,18 +623,25 @@ async function startServer() {
       sku: cleanText(b.sku ?? existing.sku, 40),
       categoryId: category?.id || existing.categoryId,
       categoryName: category?.name || existing.categoryName,
-      price: typeof b.price === 'number' && b.price >= 0 ? b.price : existing.price,
+      price:
+        b.price === null
+          ? null
+          : typeof b.price === 'number' && b.price >= 0
+            ? b.price
+            : existing.price,
       promoPrice:
         b.promoPrice === null
           ? null
           : typeof b.promoPrice === 'number' && b.promoPrice > 0
             ? b.promoPrice
             : existing.promoPrice,
+      currency: cleanText(b.currency ?? existing.currency, 10) || 'FCFA',
       stock: typeof b.stock === 'number' && b.stock >= 0 ? b.stock : existing.stock,
+      sizes: Array.isArray(b.sizes) ? cleanStringArray(b.sizes, 30) : existing.sizes,
+      colors: Array.isArray(b.colors) ? cleanStringArray(b.colors, 50) : existing.colors,
+      fabrics: Array.isArray(b.fabrics) ? cleanStringArray(b.fabrics, 60) : existing.fabrics,
       shortDescription: cleanText(b.shortDescription ?? existing.shortDescription, 280),
       description: cleanText(b.description ?? existing.description, 2000),
-      materials: cleanText(b.materials ?? existing.materials, 240),
-      dimensions: cleanText(b.dimensions ?? existing.dimensions, 160),
       imageUrl: sanitizeSafeUrl(b.imageUrl, existing.imageUrl),
     };
     store.products[idx] = updated;
@@ -512,7 +653,7 @@ async function startServer() {
     const before = store.products.length;
     store.products = store.products.filter((p) => p.id !== req.params.id);
     if (store.products.length === before) {
-      res.status(404).json({ error: 'Produit introuvable.' });
+      res.status(404).json({ error: 'Création introuvable.' });
       return;
     }
     persistStore();
@@ -523,24 +664,36 @@ async function startServer() {
     const b = req.body as Partial<PortfolioProject>;
     const title = cleanText(b.title, 180);
     if (!title) {
-      res.status(400).json({ error: 'Le titre du projet est requis.' });
+      res.status(400).json({ error: 'Le titre est requis.' });
       return;
     }
-    const category = store.categories.find((c) => c.id === b.categoryId) || store.categories.find((c) => c.type === 'portfolio');
+    const collection: GalleryFilter =
+      b.collection === 'homme' || b.collection === 'femme' || b.collection === 'enfant' || b.collection === 'special'
+        ? b.collection
+        : 'special';
     const created: PortfolioProject = {
-      id: `proj-${crypto.randomUUID().slice(0, 8)}`,
-      slug: slugify(b.slug || title) || `projet-${Date.now()}`,
+      id: `gal-${crypto.randomUUID().slice(0, 8)}`,
+      slug: slugify(b.slug || title) || `galerie-${Date.now()}`,
       title,
-      categoryId: category?.id || 'cat-residentiel',
-      categoryName: category?.name || cleanText(b.categoryName, 80) || 'Résidentiel',
-      clientName: cleanText(b.clientName, 120) || 'Client confidentiel',
-      location: cleanText(b.location, 120) || 'Paris',
-      completionDate: cleanText(b.completionDate, 60) || '2026',
+      collection,
+      mediaType: b.mediaType || 'Création',
+      categoryId: `gal-${collection}`,
+      categoryName:
+        collection === 'homme'
+          ? 'Homme'
+          : collection === 'femme'
+            ? 'Femme'
+            : collection === 'enfant'
+              ? 'Enfant'
+              : 'Créations spéciales',
+      caption: cleanText(b.caption, 280),
+      fabricsUsed: cleanText(b.fabricsUsed, 200),
+      completionDate: cleanText(b.completionDate, 60) || 'Collection actuelle',
       summary: cleanText(b.summary, 400),
-      challenge: cleanText(b.challenge, 800),
-      solution: cleanText(b.solution, 800),
-      results: Array.isArray(b.results) ? b.results.map((r) => cleanText(r, 160)).filter(Boolean) : [],
+      details: cleanText(b.details, 1000),
       imageUrl: sanitizeSafeUrl(b.imageUrl, INITIAL_DEMO_DATA.projects[0].imageUrl),
+      isDemoVisual: Boolean(b.isDemoVisual),
+      published: b.published !== false,
       featured: Boolean(b.featured),
     };
     store.projects.unshift(created);
@@ -551,29 +704,36 @@ async function startServer() {
   app.put('/api/admin/projects/:id', requireAdmin, (req, res) => {
     const idx = store.projects.findIndex((p) => p.id === req.params.id);
     if (idx === -1) {
-      res.status(404).json({ error: 'Projet introuvable.' });
+      res.status(404).json({ error: 'Élément introuvable.' });
       return;
     }
     const existing = store.projects[idx];
     const b = req.body as Partial<PortfolioProject>;
-    const category = store.categories.find((c) => c.id === (b.categoryId ?? existing.categoryId));
+    const collection: GalleryFilter =
+      b.collection === 'homme' || b.collection === 'femme' || b.collection === 'enfant' || b.collection === 'special'
+        ? b.collection
+        : existing.collection;
     const updated: PortfolioProject = {
       ...existing,
       ...b,
       id: existing.id,
       title: cleanText(b.title ?? existing.title, 180),
       slug: slugify(b.slug || b.title || existing.title) || existing.slug,
-      categoryId: category?.id || existing.categoryId,
-      categoryName: category?.name || existing.categoryName,
-      clientName: cleanText(b.clientName ?? existing.clientName, 120),
-      location: cleanText(b.location ?? existing.location, 120),
+      collection,
+      categoryId: `gal-${collection}`,
+      categoryName:
+        collection === 'homme'
+          ? 'Homme'
+          : collection === 'femme'
+            ? 'Femme'
+            : collection === 'enfant'
+              ? 'Enfant'
+              : 'Créations spéciales',
+      caption: cleanText(b.caption ?? existing.caption, 280),
+      fabricsUsed: cleanText(b.fabricsUsed ?? existing.fabricsUsed, 200),
       completionDate: cleanText(b.completionDate ?? existing.completionDate, 60),
       summary: cleanText(b.summary ?? existing.summary, 400),
-      challenge: cleanText(b.challenge ?? existing.challenge, 800),
-      solution: cleanText(b.solution ?? existing.solution, 800),
-      results: Array.isArray(b.results)
-        ? b.results.map((r) => cleanText(r, 160)).filter(Boolean)
-        : existing.results,
+      details: cleanText(b.details ?? existing.details, 1000),
       imageUrl: sanitizeSafeUrl(b.imageUrl, existing.imageUrl),
     };
     store.projects[idx] = updated;
@@ -585,7 +745,7 @@ async function startServer() {
     const before = store.projects.length;
     store.projects = store.projects.filter((p) => p.id !== req.params.id);
     if (store.projects.length === before) {
-      res.status(404).json({ error: 'Projet introuvable.' });
+      res.status(404).json({ error: 'Élément introuvable.' });
       return;
     }
     persistStore();
@@ -603,10 +763,10 @@ async function startServer() {
       id: `srv-${crypto.randomUUID().slice(0, 8)}`,
       number: cleanText(b.number, 6) || String(store.services.length + 1).padStart(2, '0'),
       title,
-      category: cleanText(b.category, 80) || 'Prestation',
+      category: cleanText(b.category, 80) || 'Prestation couture',
       summary: cleanText(b.summary, 320),
       description: cleanText(b.description, 1500),
-      deliverables: Array.isArray(b.deliverables) ? b.deliverables.map((d) => cleanText(d, 160)).filter(Boolean) : [],
+      deliverables: cleanStringArray(b.deliverables, 160),
       priceLabel: cleanText(b.priceLabel, 80),
       duration: cleanText(b.duration, 80),
       imageUrl: sanitizeSafeUrl(b.imageUrl, INITIAL_DEMO_DATA.services[0].imageUrl || ''),
@@ -635,7 +795,7 @@ async function startServer() {
       summary: cleanText(b.summary ?? existing.summary, 320),
       description: cleanText(b.description ?? existing.description, 1500),
       deliverables: Array.isArray(b.deliverables)
-        ? b.deliverables.map((d) => cleanText(d, 160)).filter(Boolean)
+        ? cleanStringArray(b.deliverables, 160)
         : existing.deliverables,
       priceLabel: cleanText(b.priceLabel ?? existing.priceLabel, 80),
       duration: cleanText(b.duration ?? existing.duration, 80),
@@ -647,12 +807,7 @@ async function startServer() {
   });
 
   app.delete('/api/admin/services/:id', requireAdmin, (req, res) => {
-    const before = store.services.length;
     store.services = store.services.filter((s) => s.id !== req.params.id);
-    if (store.services.length === before) {
-      res.status(404).json({ error: 'Service introuvable.' });
-      return;
-    }
     persistStore();
     res.json({ ok: true });
   });
@@ -687,17 +842,16 @@ async function startServer() {
     const authorName = cleanText(b.authorName, 120);
     const quote = cleanText(b.quote, 800);
     if (!authorName || !quote) {
-      res.status(400).json({ error: 'Auteur et citation requis.' });
+      res.status(400).json({ error: 'Nom du client et avis requis.' });
       return;
     }
     const created: TestimonialItem = {
       id: `test-${crypto.randomUUID().slice(0, 8)}`,
       authorName,
-      authorRole: cleanText(b.authorRole, 120),
-      company: cleanText(b.company, 120),
+      authorRole: cleanText(b.authorRole, 120) || 'Client(e) BOB COUTURE',
+      occasion: cleanText(b.occasion, 120),
       quote,
-      outcome: cleanText(b.outcome, 200),
-      isDemoNotice: b.isDemoNotice !== false,
+      published: b.published !== false,
     };
     store.testimonials.unshift(created);
     persistStore();
@@ -707,7 +861,7 @@ async function startServer() {
   app.put('/api/admin/testimonials/:id', requireAdmin, (req, res) => {
     const idx = store.testimonials.findIndex((t) => t.id === req.params.id);
     if (idx === -1) {
-      res.status(404).json({ error: 'Témoignage introuvable.' });
+      res.status(404).json({ error: 'Avis introuvable.' });
       return;
     }
     const existing = store.testimonials[idx];
@@ -718,9 +872,8 @@ async function startServer() {
       id: existing.id,
       authorName: cleanText(b.authorName ?? existing.authorName, 120),
       authorRole: cleanText(b.authorRole ?? existing.authorRole, 120),
-      company: cleanText(b.company ?? existing.company, 120),
+      occasion: cleanText(b.occasion ?? existing.occasion, 120),
       quote: cleanText(b.quote ?? existing.quote, 800),
-      outcome: cleanText(b.outcome ?? existing.outcome, 200),
     };
     store.testimonials[idx] = updated;
     persistStore();
@@ -745,6 +898,34 @@ async function startServer() {
       persistStore();
     }
     res.json(order);
+  });
+
+  app.patch('/api/admin/custom-orders/:id', requireAdmin, (req, res) => {
+    const item = store.customOrders.find((o) => o.id === req.params.id);
+    if (!item) {
+      res.status(404).json({ error: 'Demande sur mesure introuvable.' });
+      return;
+    }
+    const allowed: OrderStatus[] = ['nouvelle', 'en_cours', 'confirmee', 'annulee'];
+    if (allowed.includes(req.body?.status)) {
+      item.status = req.body.status;
+      persistStore();
+    }
+    res.json(item);
+  });
+
+  app.patch('/api/admin/appointments/:id', requireAdmin, (req, res) => {
+    const rdv = store.appointments.find((a) => a.id === req.params.id);
+    if (!rdv) {
+      res.status(404).json({ error: 'Rendez-vous introuvable.' });
+      return;
+    }
+    const allowed: AppointmentRequest['status'][] = ['en_attente', 'confirme', 'termine', 'annule'];
+    if (allowed.includes(req.body?.status)) {
+      rdv.status = req.body.status;
+      persistStore();
+    }
+    res.json(rdv);
   });
 
   app.patch('/api/admin/messages/:id', requireAdmin, (req, res) => {
@@ -807,7 +988,7 @@ async function startServer() {
   }
 
   httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`Premium Web Studio server listening on http://0.0.0.0:${PORT}`);
+    console.log(`BOB COUTURE server listening on http://0.0.0.0:${PORT}`);
   });
 }
 

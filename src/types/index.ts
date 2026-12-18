@@ -1,4 +1,6 @@
-export type TemplateTier = 'Starter' | 'Business' | 'Premium';
+export type CollectionSlug = 'homme' | 'femme' | 'enfant' | 'special';
+
+export type ProductAvailability = 'disponible' | 'sur_commande' | 'indisponible';
 
 export interface SiteTheme {
   primaryColor: string;
@@ -14,8 +16,8 @@ export interface SiteTheme {
 
 export interface SocialLinks {
   instagram?: string;
-  linkedin?: string;
   facebook?: string;
+  tiktok?: string;
   pinterest?: string;
   website?: string;
 }
@@ -31,26 +33,27 @@ export interface SiteContact {
   socialLinks: SocialLinks;
 }
 
-export interface KeyFigure {
-  value: string;
-  label: string;
-  context: string;
+export interface CollectionOverview {
+  slug: 'homme' | 'femme' | 'enfant';
+  title: string;
+  subtitle: string;
+  description: string;
+  highlights: string[];
+  imageUrl: string;
 }
 
-export interface TeamMember {
+export interface FabricHighlight {
   id: string;
   name: string;
-  role: string;
-  specialty: string;
-  bio: string;
-  initials: string;
+  origin: string;
+  description: string;
 }
 
 export interface SiteConfig {
   id: string;
-  templateTier: TemplateTier;
   sector: string;
   companyName: string;
+  founderName: string;
   logoUrl: string;
   slogan: string;
   description: string;
@@ -58,16 +61,21 @@ export interface SiteConfig {
   heroTitle: string;
   heroDescription: string;
   heroPrimaryCta: string;
+  heroSecondaryCta: string;
   heroImageUrl: string;
+  houseIntroTitle: string;
+  houseIntroText: string;
   aboutImageUrl: string;
   aboutHistory: string;
-  aboutMission: string;
   aboutVision: string;
+  aboutApproach: string;
+  aboutCraftsmanship: string;
+  aboutAfricanCommitment: string;
   aboutValues: { title: string; description: string }[];
-  keyFigures: KeyFigure[];
+  collectionsOverview: CollectionOverview[];
+  fabricHighlights: FabricHighlight[];
   theme: SiteTheme;
   contact: SiteContact;
-  team: TeamMember[];
   updatedAt: string;
 }
 
@@ -98,35 +106,43 @@ export interface ProductItem {
   slug: string;
   sku: string;
   name: string;
+  collection: CollectionSlug;
   categoryId: string;
   categoryName: string;
-  price: number;
+  price: number | null;
   promoPrice?: number | null;
   currency: string;
+  availability: ProductAvailability;
   stock: number;
+  sizes: string[];
+  colors: string[];
+  fabrics: string[];
+  customizable: boolean;
+  published: boolean;
   shortDescription: string;
   description: string;
-  materials?: string;
-  dimensions?: string;
   imageUrl: string;
   featured: boolean;
-  inStock: boolean;
 }
+
+export type GalleryFilter = 'homme' | 'femme' | 'enfant' | 'special';
 
 export interface PortfolioProject {
   id: string;
   slug: string;
   title: string;
+  collection: GalleryFilter;
+  mediaType: 'Création' | 'Shooting' | 'Tissu & Broderie' | 'Atelier' | 'Défilé' | 'Avant / Après';
   categoryId: string;
   categoryName: string;
-  clientName: string;
-  location: string;
+  caption: string;
+  fabricsUsed: string;
   completionDate: string;
   summary: string;
-  challenge: string;
-  solution: string;
-  results: string[];
+  details: string;
   imageUrl: string;
+  isDemoVisual: boolean;
+  published: boolean;
   featured: boolean;
 }
 
@@ -134,10 +150,9 @@ export interface TestimonialItem {
   id: string;
   authorName: string;
   authorRole: string;
-  company: string;
+  occasion: string;
   quote: string;
-  outcome: string;
-  isDemoNotice: boolean;
+  published: boolean;
 }
 
 export interface OrderLineItem {
@@ -145,6 +160,8 @@ export interface OrderLineItem {
   productName: string;
   quantity: number;
   unitPrice: number;
+  selectedSize?: string;
+  selectedColor?: string;
 }
 
 export type OrderStatus = 'nouvelle' | 'en_cours' | 'confirmee' | 'annulee';
@@ -165,6 +182,33 @@ export interface OrderRequest {
   source: 'whatsapp' | 'devis' | 'boutique';
 }
 
+export interface CustomCreationRequest {
+  id: string;
+  referenceNumber: string;
+  createdAt: string;
+  status: OrderStatus;
+  customerName: string;
+  customerPhone: string;
+  garmentCategory: string;
+  eventType: string;
+  measurements?: string;
+  description: string;
+  desiredDate?: string;
+  referenceImageUrl?: string;
+}
+
+export interface AppointmentRequest {
+  id: string;
+  referenceNumber: string;
+  createdAt: string;
+  status: 'en_attente' | 'confirme' | 'termine' | 'annule';
+  customerName: string;
+  customerPhone: string;
+  preferredDate: string;
+  serviceType: string;
+  notes?: string;
+}
+
 export interface ContactMessage {
   id: string;
   createdAt: string;
@@ -179,6 +223,8 @@ export interface ContactMessage {
 export interface CartItem {
   product: ProductItem;
   quantity: number;
+  selectedSize?: string;
+  selectedColor?: string;
 }
 
 export interface PublicStudioData {
@@ -192,6 +238,8 @@ export interface PublicStudioData {
 
 export interface AdminStudioData extends PublicStudioData {
   orders: OrderRequest[];
+  customOrders: CustomCreationRequest[];
+  appointments: AppointmentRequest[];
   messages: ContactMessage[];
 }
 

@@ -26,9 +26,9 @@ interface StudioContextValue {
   cartSubtotal: number;
   isCartOpen: boolean;
   setIsCartOpen: (open: boolean) => void;
-  addToCart: (product: ProductItem, quantity?: number) => void;
-  updateCartQuantity: (productId: string, quantity: number) => void;
-  removeFromCart: (productId: string) => void;
+  addToCart: (product: ProductItem, quantity?: number, options?: { size?: string; color?: string }) => void;
+  updateCartQuantity: (productId: string, quantity: number, size?: string, color?: string) => void;
+  removeFromCart: (productId: string, size?: string, color?: string) => void;
   clearCart: () => void;
   adminToken: string | null;
   authStatus: AuthStatusResponse;
@@ -42,8 +42,7 @@ interface StudioContextValue {
 }
 
 const StudioContext = createContext<StudioContextValue | null>(null);
-
-const CART_STORAGE_KEY = 'pws_cart_items_v1';
+const CART_STORAGE_KEY = 'bob_couture_cart_v1';
 
 function applyThemeVariables(theme: SiteTheme): void {
   const root = document.documentElement;
@@ -75,13 +74,12 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         if (Array.isArray(parsed)) return parsed;
       }
     } catch {
-      // Ignore storage access failures
+      // Ignore storage failures
     }
     return [];
   });
   const [isCartOpen, setIsCartOpen] = useState(false);
 
-  // Admin session token held strictly in React memory (never persisted in localStorage/sessionStorage)
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [authStatus, setAuthStatus] = useState<AuthStatusResponse>({
     authenticated: false,
@@ -113,7 +111,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
     } catch {
-      // Ignore storage errors
+      // Ignore storage failures
     }
   }, [cart]);
 
@@ -138,7 +136,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         setAdminToken(null);
       }
     } catch {
-      // Keep current auth status if transient error
+      // Ignore transient check failure
     }
   }, [adminToken]);
 
@@ -148,35 +146,78 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   }, [refreshPublicData, refreshAuthStatus]);
 
   const addToCart = useCallback(
-    (product: ProductItem, quantity = 1) => {
+    (product: ProductItem, quantity = 1, options?: { size?: string; color?: string }) => {
+      if (product.availability !== 'disponible' || product.price === null) {
+        showToast('Cette création est réalisée sur devis ou sur commande.', 'info');
+        return;
+      }
       const qty = Math.max(1, quantity);
+      const selectedSize = options?.size || product.sizes[0];
+      const selectedColor = options?.color || product.colors[0];
+
       setCart((prev) => {
-        const existing = prev.find((item) => item.product.id === product.id);
+        const existing = prev.find(
+          (item) =>
+            item.product.id === product.id &&
+            item.selectedSize === selectedSize &&
+            item.selectedColor === selectedColor
+        );
         if (existing) {
           return prev.map((item) =>
-            item.product.id === product.id ? { ...item, quantity: item.quantity + qty } : item
+            item.product.id === product.id &&
+            item.selectedSize === selectedSize &&
+            item.selectedColor === selectedColor
+              ? { ...item, quantity: item.quantity + qty }
+              : item
           );
         }
-        return [...prev, { product, quantity: qty }];
+        return [...prev, { product, quantity: qty, selectedSize, selectedColor }];
       });
-      showToast(`${product.name} ajouté au panier`);
+      showToast(`${product.name} ajouté à votre sélection.`);
       setIsCartOpen(true);
     },
     [showToast]
   );
 
-  const updateCartQuantity = useCallback((productId: string, quantity: number) => {
-    if (quantity <= 0) {
-      setCart((prev) => prev.filter((item) => item.product.id !== productId));
-      return;
-    }
-    setCart((prev) =>
-      prev.map((item) => (item.product.id === productId ? { ...item, quantity } : item))
-    );
-  }, []);
+  const updateCartQuantity = useCallback(
+    (productId: string, quantity: number, size?: string, color?: string) => {
+      if (quantity <= 0) {
+        setCart((prev) =>
+          prev.filter(
+            (item) =>
+              !(
+                item.product.id === productId &&
+                item.selectedSize === size &&
+                item.selectedColor === color
+              )
+          )
+        );
+        return;
+      }
+      setCart((prev) =>
+        prev.map((item) =>
+          item.product.id === productId &&
+          item.selectedSize === size &&
+          item.selectedColor === color
+            ? { ...item, quantity }
+            : item
+        )
+      );
+    },
+    []
+  );
 
-  const removeFromCart = useCallback((productId: string) => {
-    setCart((prev) => prev.filter((item) => item.product.id !== productId));
+  const removeFromCart = useCallback((productId: string, size?: string, color?: string) => {
+    setCart((prev) =>
+      prev.filter(
+        (item) =>
+          !(
+            item.product.id === productId &&
+            item.selectedSize === size &&
+            item.selectedColor === color
+          )
+      )
+    );
   }, []);
 
   const clearCart = useCallback(() => {
@@ -209,39 +250,44 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   const cartSubtotal = useMemo(
     () =>
       cart.reduce(
-        (sum, item) => sum + (item.product.promoPrice ?? item.product.price) * item.quantity,
+        (sum, item) =>
+          sum + (item.product.promoPrice ?? item.product.price ?? 0) * item.quantity,
         0
       ),
     [cart]
   );
 
-  const value: StudioContextValue = {
-    data,
-    loading,
-    error,
-    refreshPublicData,
-    setPublicData: setData,
-    cart,
-    cartCount,
-    cartSubtotal,
-    isCartOpen,
-    setIsCartOpen,
-    addToCart,
-    updateCartQuantity,
-    removeFromCart,
-    clearCart,
-    adminToken,
-    authStatus,
-    refreshAuthStatus,
-    loginAdmin,
-    setupAdminPasscode,
-    logoutAdmin,
-    toast,
-    showToast,
-    dismissToast,
-  };
-
-  return <StudioContext.Provider value={value}>{children}</StudioContext.Provider>;
+  return (
+    <StudioContext.Provider
+      value={{
+        data,
+        loading,
+        error,
+        refreshPublicData,
+        setPublicData: setData,
+        cart,
+        cartCount,
+        cartSubtotal,
+        isCartOpen,
+        setIsCartOpen,
+        addToCart,
+        updateCartQuantity,
+        removeFromCart,
+        clearCart,
+        adminToken,
+        authStatus,
+        refreshAuthStatus,
+        loginAdmin,
+        setupAdminPasscode,
+        logoutAdmin,
+        toast,
+        showToast,
+        dismissToast,
+      }}
+    >
+      {children}
+    </StudioContext.Provider>
+  );
 }
 
 export function useStudio() {

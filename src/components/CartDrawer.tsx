@@ -31,7 +31,7 @@ export function CartDrawer() {
 
   if (!isCartOpen) return null;
 
-  const currency = cart[0]?.product.currency || '€';
+  const currency = cart[0]?.product.currency || 'FCFA';
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,7 +46,9 @@ export function CartDrawer() {
       productId: item.product.id,
       productName: item.product.name,
       quantity: item.quantity,
-      unitPrice: item.product.promoPrice ?? item.product.price,
+      unitPrice: item.product.promoPrice ?? item.product.price ?? 0,
+      selectedSize: item.selectedSize,
+      selectedColor: item.selectedColor,
     }));
 
     setSubmitting(true);
@@ -77,9 +79,9 @@ export function CartDrawer() {
         whatsappUrl: waUrl,
       });
       clearCart();
-      showToast(`Demande ${res.orderNumber} enregistrée.`);
+      showToast(`Commande ${res.orderNumber} enregistrée.`);
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Erreur lors de l’envoi de la demande.');
+      setFormError(err instanceof Error ? err.message : 'Erreur lors de l’enregistrement.');
     } finally {
       setSubmitting(false);
     }
@@ -89,8 +91,8 @@ export function CartDrawer() {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Panier et demande de commande"
-      className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-[2px]"
+      aria-label="Panier et commande"
+      className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-[2px]"
     >
       <div className="flex h-full w-full max-w-md flex-col bg-[var(--brand-surface)] shadow-2xl">
         <div className="flex items-center justify-between border-b border-black/10 px-6 py-4">
@@ -121,7 +123,7 @@ export function CartDrawer() {
                 <span>Demande enregistrée · {confirmedOrder.orderNumber}</span>
               </div>
               <p className="text-sm leading-relaxed text-emerald-950/80">
-                Votre demande de commande est enregistrée dans notre suivi. Ouvrez WhatsApp ci-dessous pour la transmettre avec le récapitulatif complet. Aucun paiement en ligne n’a été prélevé.
+                Votre commande est enregistrée dans notre suivi atelier. Transmettez-la sur WhatsApp ci-dessous pour finaliser la confirmation et la livraison.
               </p>
               <div className="flex flex-col gap-2.5">
                 <a
@@ -149,16 +151,19 @@ export function CartDrawer() {
             <div className="py-16 text-center space-y-3">
               <p className="font-display text-2xl text-[var(--brand-primary)]">Votre panier est vide</p>
               <p className="text-sm text-[var(--brand-muted)]">
-                Ajoutez des pièces depuis la boutique pour préparer une demande de commande WhatsApp ou un devis.
+                Les créations marquées « Disponible » avec tarif défini peuvent être ajoutées au panier. Pour une tenue personnalisée, utilisez l’espace Sur mesure.
               </p>
             </div>
           ) : (
             <>
               <ul className="divide-y divide-black/8">
-                {cart.map(({ product, quantity }) => {
-                  const unit = product.promoPrice ?? product.price;
+                {cart.map(({ product, quantity, selectedSize, selectedColor }) => {
+                  const unit = product.promoPrice ?? product.price ?? 0;
                   return (
-                    <li key={product.id} className="flex gap-4 py-4">
+                    <li
+                      key={`${product.id}-${selectedSize || ''}-${selectedColor || ''}`}
+                      className="flex gap-4 py-4"
+                    >
                       <div className="w-20 shrink-0">
                         <MediaFrame
                           src={product.imageUrl}
@@ -172,13 +177,18 @@ export function CartDrawer() {
                             <h3 className="text-sm font-semibold text-[var(--brand-primary)]">
                               {product.name}
                             </h3>
+                            {(selectedSize || selectedColor) && (
+                              <p className="text-xs text-[var(--brand-muted)]">
+                                {[selectedSize, selectedColor].filter(Boolean).join(' · ')}
+                              </p>
+                            )}
                             <p className="text-xs text-[var(--brand-muted)] tabular-nums">
                               {unit.toLocaleString('fr-FR')} {product.currency} / unité
                             </p>
                           </div>
                           <button
                             type="button"
-                            onClick={() => removeFromCart(product.id)}
+                            onClick={() => removeFromCart(product.id, selectedSize, selectedColor)}
                             aria-label={`Retirer ${product.name}`}
                             className="p-1 text-[var(--brand-muted)] hover:text-red-700 cursor-pointer"
                           >
@@ -191,7 +201,9 @@ export function CartDrawer() {
                             <button
                               type="button"
                               aria-label="Diminuer la quantité"
-                              onClick={() => updateCartQuantity(product.id, quantity - 1)}
+                              onClick={() =>
+                                updateCartQuantity(product.id, quantity - 1, selectedSize, selectedColor)
+                              }
                               className="flex h-8 w-8 items-center justify-center hover:bg-black/5 cursor-pointer"
                             >
                               <Minus className="h-3.5 w-3.5" />
@@ -202,7 +214,9 @@ export function CartDrawer() {
                             <button
                               type="button"
                               aria-label="Augmenter la quantité"
-                              onClick={() => updateCartQuantity(product.id, quantity + 1)}
+                              onClick={() =>
+                                updateCartQuantity(product.id, quantity + 1, selectedSize, selectedColor)
+                              }
                               className="flex h-8 w-8 items-center justify-center hover:bg-black/5 cursor-pointer"
                             >
                               <Plus className="h-3.5 w-3.5" />
@@ -223,9 +237,6 @@ export function CartDrawer() {
                 <h3 className="text-sm font-semibold text-[var(--brand-primary)]">
                   Finaliser la demande par WhatsApp
                 </h3>
-                <p className="text-xs text-[var(--brand-muted)]">
-                  La commande est enregistrée dans notre suivi puis transmise sur WhatsApp pour confirmation de disponibilité et règlement.
-                </p>
 
                 {formError && (
                   <p className="border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
@@ -242,7 +253,6 @@ export function CartDrawer() {
                     required
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="Ex. Claire Moreau"
                     className="h-10 w-full border border-black/15 bg-white px-3 text-sm outline-none focus:border-[var(--brand-primary)]"
                   />
                 </div>
@@ -256,7 +266,6 @@ export function CartDrawer() {
                     required
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
-                    placeholder="+33 6 12 34 56 78"
                     className="h-10 w-full border border-black/15 bg-white px-3 text-sm outline-none focus:border-[var(--brand-primary)]"
                   />
                 </div>
@@ -269,14 +278,13 @@ export function CartDrawer() {
                     type="text"
                     value={deliveryAddress}
                     onChange={(e) => setDeliveryAddress(e.target.value)}
-                    placeholder="Ville, code postal"
                     className="h-10 w-full border border-black/15 bg-white px-3 text-sm outline-none focus:border-[var(--brand-primary)]"
                   />
                 </div>
 
                 <div>
                   <label className="mb-1 block text-xs font-medium text-[var(--brand-ink)]">
-                    Précisions (finitions, délais)
+                    Précisions
                   </label>
                   <textarea
                     rows={2}
