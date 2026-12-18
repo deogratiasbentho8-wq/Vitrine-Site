@@ -38,12 +38,21 @@ function resolvePort(): number {
   return Number(process.env.PORT) || 3000;
 }
 
+const APP_ROOT = path.basename(__dirname) === 'dist' ? path.resolve(__dirname, '..') : __dirname;
 const PORT = resolvePort();
 const IS_PROD =
-  process.env.NODE_ENV === 'production' || process.env.npm_lifecycle_event === 'start';
-const DATA_DIR = path.resolve(__dirname, 'data');
+  process.env.NODE_ENV === 'production' ||
+  process.env.npm_lifecycle_event === 'start' ||
+  path.basename(__dirname) === 'dist';
+const DATA_DIR = path.resolve(APP_ROOT, 'data');
 const STORE_PATH = path.resolve(DATA_DIR, 'studio-store.json');
 
+const HAS_SESSION_SECRET = Boolean(process.env.SESSION_SECRET?.trim());
+if (IS_PROD && !HAS_SESSION_SECRET) {
+  console.warn(
+    '[AVERTISSEMENT] SESSION_SECRET n’est pas défini en production : les sessions administrateur seront perdues à chaque redémarrage du serveur.'
+  );
+}
 const SESSION_SECRET = process.env.SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
 const SESSION_TTL_MS = 1000 * 60 * 60 * 12;
 
@@ -1115,7 +1124,10 @@ async function startServer() {
       }
     });
   } else {
-    const distDir = path.resolve(__dirname, 'dist');
+    const distDir = path.resolve(APP_ROOT, 'dist');
+    app.use('/api/*', (_req, res) => {
+      res.status(404).json({ error: 'Route API introuvable.' });
+    });
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
       res.sendFile(path.resolve(distDir, 'index.html'));
