@@ -156,12 +156,12 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     bodyFont: 'Plus Jakarta Sans',
   },
   contact: {
-    email: '',
-    phone: '',
-    whatsapp: '',
-    address: '',
-    city: '',
-    country: '',
+    email: 'joachimbentho56@gmail.com',
+    phone: '01 97 09 49 62 / 01 94 27 28 51',
+    whatsapp: '2290197094962',
+    address: 'Missité',
+    city: 'Cotonou',
+    country: 'Bénin',
     hours: 'Sur rendez-vous (horaires configurables depuis l’administration)',
     socialLinks: {
       instagram: '',

@@ -2,7 +2,7 @@ import React from 'react';
 import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useStudio } from '../context/StudioContext.tsx';
-import { buildGeneralContactWhatsAppUrl } from '../services/whatsapp.ts';
+import { buildGeneralContactWhatsAppUrl, parsePhoneNumbers } from '../services/whatsapp.ts';
 
 export function Footer() {
   const {
@@ -17,6 +17,7 @@ export function Footer() {
   const addressDisplay = [config.contact.address, config.contact.city, config.contact.country]
     .filter(Boolean)
     .join(', ');
+  const phoneEntries = parsePhoneNumbers(config.contact.phone);
 
   return (
     <footer className="border-t border-[var(--brand-border)] bg-[var(--brand-primary)]/95 text-[#FAF7F2]">
@@ -86,12 +87,20 @@ export function Footer() {
                   {addressDisplay || 'Adresse de l’atelier à renseigner dans l’administration'}
                 </span>
               </li>
-              <li className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 shrink-0 text-[#C8A96A]" />
-                {config.contact.phone ? (
-                  <a href={`tel:${config.contact.phone}`} className="hover:text-white transition-colors">
-                    {config.contact.phone}
-                  </a>
+              <li className="flex items-start gap-2.5">
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#C8A96A]" />
+                {phoneEntries.length > 0 ? (
+                  <div className="flex flex-col gap-1">
+                    {phoneEntries.map((entry) => (
+                      <a
+                        key={entry.href}
+                        href={entry.href}
+                        className="hover:text-white transition-colors tabular-nums"
+                      >
+                        {entry.display}
+                      </a>
+                    ))}
+                  </div>
                 ) : (
                   <span className="text-white/60">Téléphone à configurer</span>
                 )}

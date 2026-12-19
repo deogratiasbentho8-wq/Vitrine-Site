@@ -249,4 +249,7 @@ export interface AuthStatusResponse {
   authenticated: boolean;
   mode: 'env' | 'claimed' | 'unclaimed';
   backendMode: 'local-express' | 'supabase';
+  supabaseConfigured?: boolean;
+  supabaseSchemaReady?: boolean;
+  supabaseMissingTables?: string[];
 }

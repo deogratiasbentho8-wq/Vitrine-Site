@@ -193,8 +193,11 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     void refreshPublicData();
+  }, [refreshPublicData]);
+
+  useEffect(() => {
     void refreshAuthStatus();
-  }, [refreshPublicData, refreshAuthStatus]);
+  }, [refreshAuthStatus]);
 
   const addToCart = useCallback(
     (product: ProductItem, quantity = 1, options?: { size?: string; color?: string }) => {

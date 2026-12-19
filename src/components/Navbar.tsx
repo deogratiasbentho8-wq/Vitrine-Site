@@ -22,7 +22,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--brand-border)] bg-[var(--brand-surface-glass)] backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-4 lg:gap-6 px-4 sm:px-6 lg:px-8">
         {/* Zone 1 : Logo & Wordmark BOB COUTURE */}
         <Link
           to="/"
@@ -42,7 +42,7 @@ export function Navbar() {
         {/* Zone 2 : Liens sobres sur une ligne */}
         <nav
           aria-label="Navigation principale"
-          className="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-medium text-[var(--brand-muted)]"
+          className="hidden lg:flex items-center gap-5 xl:gap-7 text-sm font-medium text-[var(--brand-muted)]"
         >
           {NAV_LINKS.map((item) => (
             <NavLink
@@ -95,7 +95,7 @@ export function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
             aria-expanded={mobileOpen}
-            className="inline-flex h-11 w-11 items-center justify-center border border-[var(--brand-border)] text-[var(--brand-heading)] md:hidden cursor-pointer"
+            className="inline-flex h-11 w-11 items-center justify-center border border-[var(--brand-border)] text-[var(--brand-heading)] lg:hidden cursor-pointer"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -104,7 +104,7 @@ export function Navbar() {
 
       {/* Menu mobile */}
       {mobileOpen && (
-        <div className="border-t border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-4 md:hidden">
+        <div className="border-t border-[var(--brand-border)] bg-[var(--brand-surface)] px-4 py-4 lg:hidden">
           <nav aria-label="Menu mobile" className="flex flex-col gap-1">
             {[
               ...NAV_LINKS,

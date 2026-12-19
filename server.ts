@@ -1,13 +1,14 @@
 import crypto from 'crypto';
 import dotenv from 'dotenv';
 import express, { type NextFunction, type Request, type Response } from 'express';
+import fs from 'fs';
 import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { INITIAL_DEMO_DATA } from './src/config/siteConfig.ts';
 import { createFileStore } from './server/fileStore.ts';
 import { StoreError, type Store } from './server/store.ts';
-import { createSupabaseStore } from './server/supabaseStore.ts';
+import { createSupabaseStore, probeSupabaseSchema } from './server/supabaseStore.ts';
 import type {
   AppointmentRequest,
   CategoryItem,
@@ -59,17 +60,61 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 Mo
 const SUPABASE_URL = process.env.SUPABASE_URL?.trim() || '';
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || '';
 const USE_SUPABASE = Boolean(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY);
+const SCHEMA_SQL_PATH = path.resolve(APP_ROOT, 'supabase', 'schema.sql');
 
-const store: Store = USE_SUPABASE
+const localStore: Store = createFileStore({
+  dataDir: DATA_DIR,
+  storePath: STORE_PATH,
+});
+
+const supabaseStore: Store | null = USE_SUPABASE
   ? createSupabaseStore({
       url: SUPABASE_URL,
       serviceRoleKey: SUPABASE_SERVICE_ROLE_KEY,
       localStorePath: STORE_PATH,
     })
-  : createFileStore({
-      dataDir: DATA_DIR,
-      storePath: STORE_PATH,
-    });
+  : null;
+
+let store: Store = localStore;
+let supabaseSchemaReady = false;
+let supabaseMissingTables: string[] = [];
+let lastSchemaCheckMs = 0;
+const SCHEMA_RECHECK_INTERVAL_MS = 10_000;
+
+async function refreshSupabaseState(force = false): Promise<void> {
+  if (!USE_SUPABASE || !supabaseStore) {
+    store = localStore;
+    supabaseSchemaReady = false;
+    supabaseMissingTables = [];
+    return;
+  }
+  if (supabaseSchemaReady && !force) {
+    return;
+  }
+  const now = Date.now();
+  if (!force && lastSchemaCheckMs > 0 && now - lastSchemaCheckMs < SCHEMA_RECHECK_INTERVAL_MS) {
+    return;
+  }
+  lastSchemaCheckMs = now;
+  const status = await probeSupabaseSchema(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+  if (status.ready) {
+    await supabaseStore.init();
+    supabaseSchemaReady = true;
+    supabaseMissingTables = [];
+    store = supabaseStore;
+  } else if (status.missingTables.length > 0) {
+    // Tables manquantes : bascule temporaire explicite vers le store local
+    // afin que l'administrateur reste accessible jusqu'à l'exécution de supabase/schema.sql.
+    supabaseSchemaReady = false;
+    supabaseMissingTables = status.missingTables;
+    store = localStore;
+  } else if (!supabaseSchemaReady) {
+    // Erreur transitoire ou clé invalide avant initialisation : conserver supabaseStore
+    // pour remonter explicitement l'erreur sans la masquer.
+    supabaseMissingTables = [];
+    store = supabaseStore;
+  }
+}
 
 function asyncHandler(
   fn: (req: Request, res: Response, next: NextFunction) => Promise<void> | void
@@ -246,19 +291,32 @@ function slugify(value: string): string {
 }
 
 async function startServer() {
-  await store.init();
+  await localStore.init();
+  await refreshSupabaseState(true);
 
   const app = express();
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '10mb' }));
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, service: 'bob-couture', backendMode: store.mode });
+    res.json({
+      ok: true,
+      service: 'bob-couture',
+      backendMode: store.mode,
+      supabaseConfigured: USE_SUPABASE,
+      ...(USE_SUPABASE
+        ? {
+            supabaseSchemaReady,
+            supabaseMissingTables,
+          }
+        : {}),
+    });
   });
 
   app.get(
     '/api/public-data',
     asyncHandler(async (_req, res) => {
+      await refreshSupabaseState(false);
       res.json(await store.getPublicData());
     })
   );
@@ -266,11 +324,19 @@ async function startServer() {
   app.get(
     '/api/auth/status',
     asyncHandler(async (req, res) => {
+      await refreshSupabaseState(false);
       const token = extractBearerToken(req);
       res.json({
         authenticated: verifySessionToken(token),
         mode: await getAuthMode(),
         backendMode: store.mode,
+        supabaseConfigured: USE_SUPABASE,
+        ...(USE_SUPABASE
+          ? {
+              supabaseSchemaReady,
+              supabaseMissingTables,
+            }
+          : {}),
       });
     })
   );
@@ -516,7 +582,35 @@ async function startServer() {
     '/api/admin/data',
     requireAdmin,
     asyncHandler(async (_req, res) => {
+      await refreshSupabaseState(false);
       res.json(await store.getAdminData());
+    })
+  );
+
+  app.get(
+    '/api/admin/supabase-schema',
+    requireAdmin,
+    asyncHandler(async (_req, res) => {
+      if (!fs.existsSync(SCHEMA_SQL_PATH)) {
+        res.status(404).json({ error: 'Fichier supabase/schema.sql introuvable sur le serveur.' });
+        return;
+      }
+      const sql = fs.readFileSync(SCHEMA_SQL_PATH, 'utf8');
+      res.json({ sql });
+    })
+  );
+
+  app.post(
+    '/api/admin/check-supabase',
+    requireAdmin,
+    asyncHandler(async (_req, res) => {
+      await refreshSupabaseState(true);
+      res.json({
+        backendMode: store.mode,
+        supabaseConfigured: USE_SUPABASE,
+        supabaseSchemaReady,
+        supabaseMissingTables,
+      });
     })
   );
 

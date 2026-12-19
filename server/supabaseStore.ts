@@ -40,21 +40,59 @@ function toValidUuid(id: string | undefined): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
 }
 
-function throwSafeDbError(context: string, error: { message?: string; code?: string } | null): never {
+function throwSafeDbError(
+  context: string,
+  error: { message?: string; code?: string; hint?: string } | null
+): never {
   if (!error) {
     throw new StoreError(`Erreur base de données (${context}).`, 500);
   }
   const code = error.code || '';
+  const msg = error.message || '';
   if (code === '23505') {
     throw new StoreError('Un élément avec le même identifiant ou slug existe déjà.', 409);
   }
   if (code === '23514' || code === '22P02') {
-    throw new StoreError(error.message || 'Données invalides pour le schéma Supabase.', 400);
+    throw new StoreError(msg || 'Données invalides pour le schéma Supabase.', 400);
   }
-  if (error.message && error.message.includes('Création introuvable')) {
+  if (msg.includes('Création introuvable')) {
     throw new StoreError('Création introuvable', 400);
   }
-  throw new StoreError(`Erreur lors de l’opération Supabase (${context}).`, 500);
+  if (code === '42P01' || code === 'PGRST205') {
+    throw new StoreError(
+      `Table Supabase manquante (${context}). Exécutez supabase/schema.sql dans le SQL Editor de Supabase.`,
+      500
+    );
+  }
+  if (code === '42703' || code === 'PGRST204') {
+    throw new StoreError(
+      `Colonne Supabase manquante (${context}). Ré-exécutez supabase/schema.sql pour mettre à jour le schéma.`,
+      500
+    );
+  }
+  if (code === '42501' || /permission denied|row-level security/i.test(msg)) {
+    throw new StoreError(
+      `Accès refusé par Supabase (${context}). Vérifiez que SUPABASE_SERVICE_ROLE_KEY est bien la clé service_role (et non la clé anon).`,
+      500
+    );
+  }
+  if (/invalid api key|jwt|apikey/i.test(msg) || code === 'PGRST301') {
+    throw new StoreError(
+      'Clé SUPABASE_SERVICE_ROLE_KEY invalide ou non reconnue par Supabase.',
+      500
+    );
+  }
+  if (/fetch failed|ENOTFOUND|ECONNREFUSED|timeout/i.test(msg)) {
+    throw new StoreError(
+      `Impossible de joindre Supabase (${context}). Vérifiez SUPABASE_URL.`,
+      500
+    );
+  }
+  console.error(`[supabase:${context}]`, code || 'NO_CODE', msg.slice(0, 200));
+  throw new StoreError(
+    `Erreur lors de l’opération Supabase (${context})${code ? ` [${code}]` : ''}.`,
+    500
+  );
 }
 
 function mapCategoryRow(row: Record<string, unknown>): CategoryItem {
@@ -1279,4 +1317,68 @@ export function createSupabaseStore(options: {
       };
     },
   };
+}
+
+export const REQUIRED_SUPABASE_TABLES = [
+  'site_configs',
+  'categories',
+  'services',
+  'products',
+  'portfolio_projects',
+  'testimonials',
+  'orders',
+  'custom_orders',
+  'appointments',
+  'contact_messages',
+  'server_admin_credentials',
+] as const;
+
+export interface SupabaseSchemaStatus {
+  ready: boolean;
+  missingTables: string[];
+  error?: string;
+}
+
+export async function probeSupabaseSchema(
+  url: string,
+  serviceRoleKey: string
+): Promise<SupabaseSchemaStatus> {
+  try {
+    const client = createClient(url, serviceRoleKey, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+      },
+    });
+    const checks = await Promise.all(
+      REQUIRED_SUPABASE_TABLES.map(async (table) => {
+        const { error, status } = await client.from(table).select('id').limit(1);
+        if (!error && status !== 404) return { table, missing: false as const, error: null };
+        const code = error?.code || '';
+        const msg = error?.message || '';
+        const isMissingTable =
+          status === 404 ||
+          code === '42P01' ||
+          code === 'PGRST205' ||
+          /could not find the table|relation .* does not exist/i.test(msg);
+        return { table, missing: isMissingTable, error: isMissingTable ? null : error };
+      })
+    );
+
+    const missingTables = checks.filter((c) => c.missing).map((c) => c.table);
+    const otherErr = checks.find((c) => c.error)?.error;
+    if (missingTables.length > 0) {
+      return { ready: false, missingTables };
+    }
+    if (otherErr) {
+      return {
+        ready: false,
+        missingTables: [],
+        error: otherErr.code || 'SUPABASE_ERROR',
+      };
+    }
+    return { ready: true, missingTables: [] };
+  } catch {
+    return { ready: false, missingTables: [], error: 'NETWORK_ERROR' };
+  }
 }

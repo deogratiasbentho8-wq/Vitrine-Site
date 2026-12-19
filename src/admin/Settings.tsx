@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Download, ImagePlus, RotateCcw } from 'lucide-react';
 import { useStudio } from '../context/StudioContext.tsx';
 import { databaseService } from '../services/database.ts';
@@ -14,6 +14,10 @@ export function AdminSettings({ token, config, onChanged }: AdminSettingsProps) 
   const { showToast } = useStudio();
   const [draft, setDraft] = useState<SiteConfig>(config);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setDraft(config);
+  }, [config]);
 
   const isValidMediaFile = (file: File) => {
     const allowed = ['image/webp', 'image/jpeg', 'image/png'];
@@ -538,12 +542,14 @@ export function AdminSettings({ token, config, onChanged }: AdminSettingsProps) 
                   contact: { ...draft.contact, email: e.target.value },
                 })
               }
-              placeholder="contact@bobcouture.com"
+              placeholder="joachimbentho56@gmail.com"
               className="h-10 w-full border border-slate-200 px-3 text-sm outline-none focus:border-[#0B0B0C]"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">Téléphone</label>
+            <label className="mb-1 block text-xs font-medium text-slate-700">
+              Téléphone(s) (séparés par /)
+            </label>
             <input
               type="text"
               value={draft.contact.phone}
@@ -553,7 +559,7 @@ export function AdminSettings({ token, config, onChanged }: AdminSettingsProps) 
                   contact: { ...draft.contact, phone: e.target.value },
                 })
               }
-              placeholder="+..."
+              placeholder="01 97 09 49 62 / 01 94 27 28 51"
               className="h-10 w-full border border-slate-200 px-3 text-sm outline-none focus:border-[#0B0B0C]"
             />
           </div>
@@ -570,7 +576,7 @@ export function AdminSettings({ token, config, onChanged }: AdminSettingsProps) 
                   contact: { ...draft.contact, whatsapp: e.target.value },
                 })
               }
-              placeholder="Ex. 2250102030405"
+              placeholder="Ex. 2290197094962"
               className="h-10 w-full border border-slate-200 px-3 text-sm font-mono-tabular outline-none focus:border-[#0B0B0C]"
             />
           </div>

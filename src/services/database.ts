@@ -318,4 +318,22 @@ export const databaseService = {
       token
     );
   },
+
+  async getSupabaseSchemaSql(token: string): Promise<{ sql: string }> {
+    return apiRequest<{ sql: string }>('/api/admin/supabase-schema', {}, token);
+  },
+
+  async checkSupabaseStatus(token: string): Promise<{
+    backendMode: 'local-express' | 'supabase';
+    supabaseConfigured: boolean;
+    supabaseSchemaReady: boolean;
+    supabaseMissingTables: string[];
+  }> {
+    return apiRequest<{
+      backendMode: 'local-express' | 'supabase';
+      supabaseConfigured: boolean;
+      supabaseSchemaReady: boolean;
+      supabaseMissingTables: string[];
+    }>('/api/admin/check-supabase', { method: 'POST' }, token);
+  },
 };

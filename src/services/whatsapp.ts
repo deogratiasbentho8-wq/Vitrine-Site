@@ -1,19 +1,43 @@
 import type { OrderLineItem } from '../types/index.ts';
 
 export function sanitizeWhatsAppNumber(raw: string): string {
-  return raw.replace(/\D/g, '');
+  const digits = raw.replace(/\D/g, '');
+  // Numéros nationaux du Bénin (10 chiffres commençant par 01 depuis nov. 2024)
+  if (digits.length === 10 && digits.startsWith('01')) {
+    return `229${digits}`;
+  }
+  return digits;
 }
 
 export function hasConfiguredWhatsApp(raw: string): boolean {
   return sanitizeWhatsAppNumber(raw).length >= 8;
 }
 
-export function buildWhatsAppHref(rawNumber: string, text: string): string {
+export function parsePhoneNumbers(raw: string): { display: string; href: string }[] {
+  if (!raw || !raw.trim()) return [];
+  const parts = raw
+    .split(/\s*(?:\/|,|;|\bou\b)\s*/i)
+    .map((p) => p.trim())
+    .filter((p) => p.replace(/\D/g, '').length >= 6);
+  return parts.map((display) => {
+    const digits = display.replace(/\D/g, '');
+    const hrefNumber =
+      display.startsWith('+')
+        ? `+${digits}`
+        : digits.length === 10 && digits.startsWith('01')
+          ? `+229${digits}`
+          : digits;
+    return { display, href: `tel:${hrefNumber}` };
+  });
+}
+
+export function buildWhatsAppHref(rawNumber: string, text?: string): string {
   const digits = sanitizeWhatsAppNumber(rawNumber);
+  const query = text?.trim() ? `?text=${encodeURIComponent(text.trim())}` : '';
   if (!digits) {
-    return `https://wa.me/?text=${encodeURIComponent(text)}`;
+    return `https://wa.me/${query}`;
   }
-  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/${digits}${query}`;
 }
 
 export function buildProductWhatsAppUrl(params: {

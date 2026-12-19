@@ -137,6 +137,20 @@ export function createFileStore(options: { dataDir: string; storePath: string })
           needsPersist = true;
         }
       }
+      if (
+        !mergedStore.config.contact?.email &&
+        !mergedStore.config.contact?.phone &&
+        !mergedStore.config.contact?.whatsapp
+      ) {
+        mergedStore.config.contact = {
+          ...structuredClone(INITIAL_DEMO_DATA.config.contact),
+          hours: mergedStore.config.contact?.hours || INITIAL_DEMO_DATA.config.contact.hours,
+          socialLinks:
+            mergedStore.config.contact?.socialLinks ||
+            structuredClone(INITIAL_DEMO_DATA.config.contact.socialLinks),
+        };
+        needsPersist = true;
+      }
       if (needsPersist) {
         fs.writeFileSync(storePath, JSON.stringify(mergedStore, null, 2), 'utf8');
       }

@@ -4,6 +4,11 @@ import { SeoHead } from '../components/SeoHead.tsx';
 import { WhatsAppButton } from '../components/WhatsAppButton.tsx';
 import { useStudio } from '../context/StudioContext.tsx';
 import { databaseService } from '../services/database.ts';
+import {
+  buildGeneralContactWhatsAppUrl,
+  parsePhoneNumbers,
+  sanitizeWhatsAppNumber,
+} from '../services/whatsapp.ts';
 
 export function Contact() {
   const {
@@ -23,6 +28,12 @@ export function Contact() {
   const addressDisplay = [config.contact.address, config.contact.city, config.contact.country]
     .filter(Boolean)
     .join(', ');
+  const phoneEntries = parsePhoneNumbers(config.contact.phone);
+  const whatsappDigits = sanitizeWhatsAppNumber(config.contact.whatsapp);
+  const whatsappDirectUrl = buildGeneralContactWhatsAppUrl({
+    whatsappNumber: config.contact.whatsapp,
+    companyName: config.companyName,
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -214,13 +225,18 @@ export function Contact() {
                     <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-accent)]" />
                     <div>
                       <div className="font-medium">Téléphone</div>
-                      {config.contact.phone ? (
-                        <a
-                          href={`tel:${config.contact.phone}`}
-                          className="text-[var(--brand-muted)] hover:text-[var(--brand-accent)]"
-                        >
-                          {config.contact.phone}
-                        </a>
+                      {phoneEntries.length > 0 ? (
+                        <div className="flex flex-col gap-1">
+                          {phoneEntries.map((entry) => (
+                            <a
+                              key={entry.href}
+                              href={entry.href}
+                              className="text-[var(--brand-muted)] hover:text-[var(--brand-accent)] tabular-nums"
+                            >
+                              {entry.display}
+                            </a>
+                          ))}
+                        </div>
                       ) : (
                         <span className="text-[var(--brand-muted)]">À configurer dans l’administration</span>
                       )}
@@ -252,10 +268,23 @@ export function Contact() {
                 </ul>
 
                 <div className="border-t border-[var(--brand-border)] pt-5 space-y-3">
-                  <div className="text-xs font-medium uppercase tracking-wider text-[var(--brand-muted)]">
-                    WhatsApp direct
+                  <div className="flex items-center justify-between gap-2 text-xs font-medium uppercase tracking-wider text-[var(--brand-muted)]">
+                    <span>WhatsApp direct</span>
+                    {whatsappDigits && (
+                      <a
+                        href={whatsappDirectUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-mono-tabular normal-case text-[var(--brand-accent)] hover:underline"
+                      >
+                        +{whatsappDigits}
+                      </a>
+                    )}
                   </div>
-                  <WhatsAppButton label="Ouvrir WhatsApp" className="w-full" />
+                  <WhatsAppButton
+                    label="Écrire directement sur WhatsApp"
+                    className="w-full"
+                  />
                 </div>
               </div>
 
